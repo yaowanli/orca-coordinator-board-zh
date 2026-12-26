@@ -23,7 +23,7 @@ type ReplyContext = {
 // The context is board-generated. Keep it separate from the user's verbatim input.
 function message(context: ReplyContext, answer: string) {
   const heading = [context.projectTitle, context.cardTitle].filter(Boolean).join(" · ").replace(/\s+/g," ").slice(0,180);
-  return "[Coordinator Board · " + heading + "]\n" + JSON.stringify(context) + "\n\n" + answer;
+  return "[协调看板 · " + heading + "]\n" + JSON.stringify(context) + "\n\n" + answer;
 }
 
 function trackedQuestions(item:TrackedDecisionInput,input:TrackedResolution) {

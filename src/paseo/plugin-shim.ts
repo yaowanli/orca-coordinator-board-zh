@@ -28,8 +28,8 @@ export interface SettingsDefinition<Schema extends ZodType = ZodType> {
 
 export function defineSettings<Schema extends ZodType>(definition: SettingsDefinition<Schema>): SettingsDefinition<Schema> {
   if (!/^[a-z][a-z0-9_-]*$/.test(definition.id)) throw new Error("Invalid settings ID");
-  if (definition.scope !== "host" && definition.scope !== "device") throw new Error("Invalid settings scope");
-  if (!Number.isSafeInteger(definition.version) || definition.version < 1) throw new Error("Invalid settings version");
+  if (definition.scope !== "host" && definition.scope !== "device") throw new Error("设置作用域无效");
+  if (!Number.isSafeInteger(definition.version) || definition.version < 1) throw new Error("设置版本无效");
   return definition;
 }
 

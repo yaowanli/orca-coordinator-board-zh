@@ -22,7 +22,7 @@ export const DASHBOARD_FILE = DASHBOARD_DIR + '/board.coordinator-board'
 export const EXCLUDE_LINE = '/' + DASHBOARD_DIR + '/'
 
 export function dashboardFileText(): string {
-  return JSON.stringify({ coordinatorBoard: 1, note: 'Opens the Coordinator Board dashboard in Orca. The board keeps no data here.' }, null, 2) + '\n'
+  return JSON.stringify({ coordinatorBoard: 1, note: '在 Orca 中打开协调看板全屏看板。看板不会在此文件中保存数据。' }, null, 2) + '\n'
 }
 
 /** The exclude file with the dashboard folder added, or null when it is already there. */
@@ -31,7 +31,7 @@ export function withExcludeLine(current: string): string | null {
     .some((line) => line === EXCLUDE_LINE || line === DASHBOARD_DIR + '/' || line === '/' + DASHBOARD_DIR || line === DASHBOARD_DIR)
   if (present) return null
   const head = current && !current.endsWith('\n') ? current + '\n' : current
-  return head + '# Coordinator Board (Orca plugin): the dashboard key file\n' + EXCLUDE_LINE + '\n'
+  return head + '# 协调看板（Orca 插件）：看板关键文件\n' + EXCLUDE_LINE + '\n'
 }
 
 export type WorkspaceRow = { id: string; name: string; path: string; branch: string | null }

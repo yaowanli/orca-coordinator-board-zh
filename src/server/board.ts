@@ -95,7 +95,7 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
   const notices = new WorkNotices(items, fleet, () => prefs.read().coordinator);
   /** Done checks and coordinator notices go out after any change, and again on each poll and turn end. */
   const runNotices = () => void notices.run().then(changed => { if (changed) invalidateCount(); },
-    (error: unknown) => console.warn("Could not send work notices: " + (error instanceof Error ? error.message : String(error))));
+    (error: unknown) => console.warn("无法发送工作通知：" + (error instanceof Error ? error.message : String(error))));
   const work = {
     view: (sessionId: string) => { const item = items.bySession().get(sessionId); return item && workItemView(item); },
     reported: (sessionId: string, report: { kind: "question" | "review" | "done"; text: string }) => {
@@ -127,7 +127,7 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
     ) + JSON.stringify(cli) + " report --as " + sessionId + " --kind question --text-file -";
     const messageId = createHash("sha256").update("coordinator-board/chat-coordinator/" + sessionId).digest("hex");
     const id = [messageId.slice(0, 8), messageId.slice(8, 12), "4" + messageId.slice(13, 16), "8" + messageId.slice(17, 20), messageId.slice(20, 32)].join("-");
-    await fleet.deliver({ messageId: id, to: sessionId as SessionId, text, subject: "Coordinator Board", from: { kind: "person" }, whenWorking: "refuse" });
+    await fleet.deliver({ messageId: id, to: sessionId as SessionId, text, subject: "协调看板", from: { kind: "person" }, whenWorking: "refuse" });
   }
 
   const mergeNotifications = new MergeNotifications(prefs,(target,coordinator)=>tracked.mergeRecipient(target,coordinator),
@@ -155,7 +155,7 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
     const latest = prefs.read();
     // Loading the board should not wait on an idle check or a provider turn.
     if (Object.values(latest.pullMergeHistory).some(entry => entry.pullMerge.notification?.status === "queued")) {
-      void mergeNotifications.resume(paseo).catch(() => console.warn("Could not resume queued merge notifications."));
+      void mergeNotifications.resume(paseo).catch(() => console.warn("无法恢复排队的合并通知。"));
     }
     const visible = sessions.filter(row => isCurrentMembership(row, latest) || (row === ownCard && row.id === latest.coordinator));
     for (const row of visible) {
@@ -181,7 +181,7 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
     for (const id of evidence.keys()) if (!targets.has(id)) evidence.delete(id);
     const {history = [], ...trackedDecisions} = tracked.read(selected, visible, pullRequests, evidence);
     if (tracked.hasWaitingReplies()) {
-      void resumeReplies({paseo}).catch(()=>console.warn("Could not check waiting board replies."));
+      void resumeReplies({paseo}).catch(()=>console.warn("无法检查等待中的看板回复。"));
     }
     const activity: ReplyEntry[] = [...history];
     for (const [key, receipt] of Object.entries(latest.pullMergeHistory)) {
@@ -351,9 +351,9 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
       stillCurrent:current,
       send:async (answer,messageId,images)=>{
         const photos = images?.length ? photoFiles(join(dataDir, "session-photos"), targetId, messageId, images) : [];
-        const outcome = await fleet.deliver({ messageId, to: targetId as SessionId, text: answer, subject: "Coordinator Board", from: { kind: "person" }, whenWorking: "refuse", photos });
+        const outcome = await fleet.deliver({ messageId, to: targetId as SessionId, text: answer, subject: "协调看板", from: { kind: "person" }, whenWorking: "refuse", photos });
         if (outcome.status === "refused") throw new NotSent(outcome.reason);
-        if (outcome.status !== "delivered") throw new Error("not delivered: " + outcome.status);
+        if (outcome.status !== "delivered") throw new Error("未送达：" + outcome.status);
       },
       accepted:async (_answer,messageId)=>(await fleet.reconcile(messageId))?.status === "delivered",
       ready:canReceiveBoardInput(agent,false),

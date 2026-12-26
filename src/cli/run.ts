@@ -6,32 +6,31 @@ import { COMMANDS, EXIT, MAX_LINE, type Command, type ExecFrame, type ExecResult
 import type { CallerClaim } from '../channel/protocol'
 
 export const USAGE = [
-  'Usage: coordinator-board <command> [options]',
+  '用法：coordinator-board <命令> [选项]',
   '',
-  'Commands (one per Paseo coordinator tool):',
-  '  read [--session <id>]                     list managed sessions (your own row has "self": true), or read one',
-  '                                            session\'s recent turns and evidenceId',
+  '命令（对应 Paseo 协调者的各个工具）：',
+  '  read [--session <id>]                     列出受管会话（你自己的行带 "self": true），或读取某个会话的最近回合与 evidenceId',
   '  classify --session <id> --evidence <id> --kind question|review|idle --text-file <path|->',
-  '                                            record a judgment on the session\'s card (content via --input-file)',
+  '                                            在会话卡片上记录判断（content 通过 --input-file 传入）',
   '  report --kind question|review|done --text-file <path|->',
-  '                                            post a question or a result on your own card',
+  '                                            在你自己的卡片上发布问题或结果',
   '  fact --cycle <cycleId> --session <id> --evidence <id>',
-  '                                            during a digest that names a cycle, answer a board fact for that session',
-  '  review [--input-file <path|->]            without input, close merged-only records and list checks to review;',
-  '                                            with {"review":{key,fingerprint,evidenceId,quote}}, close one finished check',
-  '  plan [--input-file <path|->]               list managed projects, workspaces, sessions and the route for each grade',
-  '                                            ({"needsHooks":true} when the work needs Claude Code or Codex hooks)',
-  '  assign --input-file <path|->              start one worker for a job: {"job":{projectId,workspaceId,grade,title,prompt,',
-  '                                            requestKey,expectedRoute,expectedModeId?,doneMeans}}; the same requestKey never starts twice',
+  '                                            在指定 cycle 的摘要期间，为该会话回答看板事实',
+  '  review [--input-file <path|->]            不带输入时，关闭仅合并记录并列出待审查检查；',
+  '                                            带 {"review":{key,fingerprint,evidenceId,quote}} 时，关闭一条已完成的检查',
+  '  plan [--input-file <path|->]               列出受管项目、工作区、会话及各等级的分配路由',
+  '                                            （工作需要 Claude Code 或 Codex hooks 时传 {"needsHooks":true}）',
+  '  assign --input-file <path|->              为任务启动一个 Worker：{"job":{projectId,workspaceId,grade,title,prompt,',
+  '                                            requestKey,expectedRoute,expectedModeId?,doneMeans}}；相同 requestKey 不会启动两次',
   '  verify --item <itemId> --result pass|fail --text-file <path|->',
-  '                                            confirm a reported work item (done), or send it back with the reason',
+  '                                            确认已报告的工作项（通过），或附上原因退回',
   '',
-  'Options:',
-  '  --input-file <path|->   the full input as a JSON object; flags override its fields',
-  '  --text-file <path|->    free text (\'-\' reads stdin); never pass free text as an argument',
-  '  --as <sessionId>        a chat session reporting on its own card (report only)',
+  '选项：',
+  '  --input-file <path|->   以 JSON 对象提供完整输入；命令行参数会覆盖其中字段',
+  '  --text-file <path|->    自由文本（“-” 表示从标准输入读取）；不要把自由文本直接作为参数传入',
+  '  --as <sessionId>        聊天会话在自己的卡片上报告（仅 report 可用）',
   '',
-  'Exit codes: 0 done, 1 command error, 2 board not running, 3 connection lost after sending, 4 not allowed.'
+  '退出码：0 完成，1 命令错误，2 看板未运行，3 发送后连接断开，4 不允许。'
 ].join('\n')
 
 const FLAGS: Readonly<Record<string, string>> = { '--session': 'sessionId', '--evidence': 'evidenceId', '--kind': 'kind', '--cycle': 'cycleId', '--item': 'itemId', '--result': 'result' }
@@ -54,7 +53,7 @@ type Parsed = { command: Command; input: Record<string, unknown>; as: string | n
 export async function parseArgs(argv: readonly string[], io: Pick<CliIo, 'readText'>): Promise<Parsed> {
   const [command, ...rest] = argv
   if (!command || command === '--help' || command === 'help') return { help: true }
-  if (!(COMMANDS as readonly string[]).includes(command)) return { error: 'unknown command: ' + command }
+  if (!(COMMANDS as readonly string[]).includes(command)) return { error: '未知命令：' + command }
   let input: Record<string, unknown> = {}
   const set: Record<string, unknown> = {}
   let as: string | null = null
@@ -62,15 +61,15 @@ export async function parseArgs(argv: readonly string[], io: Pick<CliIo, 'readTe
     const name = rest[i]
     const value = rest[i + 1]
     if (name === '--help') return { help: true }
-    if (value === undefined) return { error: 'missing value for ' + name }
+    if (value === undefined) return { error: '缺少参数值：' + name }
     if (name === '--input-file') {
       const parsed: unknown = JSON.parse(await io.readText(value))
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { error: '--input-file must hold a JSON object' }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { error: '--input-file 必须是 JSON 对象' }
       input = parsed as Record<string, unknown>
     } else if (name === '--text-file') set.text = await io.readText(value)
     else if (name === '--as') as = value
     else if (FLAGS[name]) set[FLAGS[name]] = value
-    else return { error: 'unknown option: ' + name }
+    else return { error: '未知选项：' + name }
   }
   return { command: command as Command, input: { ...input, ...set }, as }
 }
@@ -98,7 +97,7 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
   }
   const line = JSON.stringify({ v: 2, command: parsed.command, input: parsed.input, caller }) + '\n'
   if (line.length > MAX_LINE) {
-    io.stderr('coordinator-board: input too long\n')
+    io.stderr('coordinator-board：输入过长\n')
     return EXIT.error
   }
   const path = io.env.CB_PIPE || io.defaultPipe
@@ -119,8 +118,8 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
       socket.write(line)
     })
     const timer = setTimeout(() => finish(sent ? EXIT.dropped : EXIT.absent, sent
-      ? 'coordinator-board: no answer from the board in time; the command may have run. Read the board before running it again.'
-      : 'coordinator-board: the Coordinator Board plugin did not answer.', true), io.timeoutMs ?? 120_000)
+      ? 'coordinator-board：看板未及时响应，命令可能已经执行。再次执行前请先查看看板。'
+      : 'coordinator-board：协调看板插件没有响应。', true), io.timeoutMs ?? 120_000)
     socket.setEncoding('utf8')
     socket.on('data', (chunk: string) => {
       buffer += chunk
@@ -131,11 +130,11 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
         try {
           message = JSON.parse(text)
         } catch {
-          return finish(EXIT.dropped, 'coordinator-board: the board sent an unreadable answer; the command may have run.', true)
+          return finish(EXIT.dropped, 'coordinator-board：看板返回了无法解析的响应，命令可能已经执行。', true)
         }
         if (message.kind === 'exec') {
           const frame = message as ExecFrame
-          const run = io.runOrca ? io.runOrca(frame.args, frame.timeoutMs) : Promise.resolve({ stdout: '', error: { code: 'spawn_failed' as const, message: 'this command cannot run orca' } })
+          const run = io.runOrca ? io.runOrca(frame.args, frame.timeoutMs) : Promise.resolve({ stdout: '', error: { code: 'spawn_failed' as const, message: '此命令无法运行 orca' } })
           void run.catch((error: unknown) => ({ stdout: '', error: { code: 'exec_failed' as const, message: error instanceof Error ? error.message : String(error) } }))
             .then(({ stdout, error }) => {
               const result: ExecResult = { kind: 'exec-result', id: frame.id, stdout, error }
@@ -148,10 +147,10 @@ export async function runCli(argv: readonly string[], io: CliIo): Promise<number
       }
     })
     socket.on('error', () => finish(sent ? EXIT.dropped : EXIT.absent, sent
-      ? 'coordinator-board: the connection broke; the command may have run. Read the board before running it again.'
-      : 'coordinator-board: the Coordinator Board plugin is not running in Orca.', true))
+      ? 'coordinator-board：连接中断，命令可能已经执行。再次执行前请先查看看板。'
+      : 'coordinator-board：协调看板插件未在 Orca 中运行。', true))
     socket.on('close', () => finish(sent ? EXIT.dropped : EXIT.absent, sent
-      ? 'coordinator-board: the board closed the connection; the command may have run.'
-      : 'coordinator-board: the Coordinator Board plugin is not running in Orca.', true))
+      ? 'coordinator-board：看板已关闭连接，命令可能已经执行。'
+      : 'coordinator-board：协调看板插件未在 Orca 中运行。', true))
   })
 }

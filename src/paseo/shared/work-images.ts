@@ -18,4 +18,4 @@ function decodedLength(data: string) {
 export const workImages = z.array(workImage).max(MAX_WORK_IMAGES).refine(images => {
   const sizes = images.map(image => decodedLength(image.data));
   return sizes.every(size => size <= MAX_WORK_IMAGE_BYTES) && sizes.reduce((a,b) => a + b, 0) <= MAX_WORK_IMAGES_BYTES;
-}, "Photo size exceeds the request limit.");
+}, "图片大小超过请求限制。");

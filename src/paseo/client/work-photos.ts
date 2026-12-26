@@ -22,7 +22,7 @@ export function checkPhotoSelection(existing: readonly Pick<DraftPhoto, "size">[
 
 export async function readWorkPhoto(file: File): Promise<WorkImage> {
   const mimeType = photoType(file);
-  if (!mimeType) throw Error("format");
+  if (!mimeType) throw Error("格式无效");
   const encoded = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -34,7 +34,7 @@ export async function readWorkPhoto(file: File): Promise<WorkImage> {
     reader.readAsDataURL(file);
   });
   const padding = encoded.endsWith("==") ? 2 : encoded.endsWith("=") ? 1 : 0;
-  if (!encoded.length || encoded.length % 4 !== 0 || encoded.length / 4 * 3 - padding !== file.size) throw Error("read");
+  if (!encoded.length || encoded.length % 4 !== 0 || encoded.length / 4 * 3 - padding !== file.size) throw Error("读取失败");
   return { mimeType, data: encoded };
 }
 

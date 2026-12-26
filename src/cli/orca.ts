@@ -11,9 +11,9 @@ export function runOrcaHere(env: NodeJS.ProcessEnv): (args: readonly string[], t
   const childEnv = { ...env }
   delete childEnv.ELECTRON_RUN_AS_NODE
   return (args, timeoutMs) => new Promise((resolve) => {
-    if (!exe) return resolve({ stdout: '', error: { code: 'spawn_failed', message: 'orca not found beside ' + (env.CB_NODE || process.execPath) } })
+    if (!exe) return resolve({ stdout: '', error: { code: 'spawn_failed', message: '未在以下位置找到 orca：' + (env.CB_NODE || process.execPath) } })
     execFile(exe, [...args], { shell: false, windowsHide: true, timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024, env: childEnv, encoding: 'utf8' }, (error, stdout) => {
-      if (error && (error as { killed?: boolean }).killed) return resolve({ stdout: '', error: { code: 'timeout', message: 'orca did not answer in time' } })
+      if (error && (error as { killed?: boolean }).killed) return resolve({ stdout: '', error: { code: 'timeout', message: 'orca 未及时响应' } })
       if (stdout || !error) return resolve({ stdout, error: null })
       const errno = (error as { code?: unknown }).code
       resolve({ stdout: '', error: { code: errno === 'ENOENT' || errno === 'EACCES' ? 'spawn_failed' : 'exec_failed', message: error.message } })

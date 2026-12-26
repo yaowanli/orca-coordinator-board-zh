@@ -20,7 +20,7 @@ const targets = [
 
 // Orca treats a declared frame entry as a document whatever its extension, so the entry is this page
 // and the bundle is a script it loads.
-writeFileSync("dist/dashboard.html", '<!doctype html>\n<html><head><meta charset="utf-8"><title>Coordinator Board</title></head><body><script type="module" src="./dashboard.js"></script></body></html>\n');
+writeFileSync("dist/dashboard.html", '<!doctype html>\n<html><head><meta charset="utf-8"><title>协调看板</title></head><body><script type="module" src="./dashboard.js"></script></body></html>\n');
 
 if (watch) {
   const contexts = await Promise.all(targets.map((options) => context(options)));

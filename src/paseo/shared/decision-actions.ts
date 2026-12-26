@@ -30,7 +30,7 @@ export const decisionRequest = z.strictObject({
 });
 export const sendDecision = defineRpc({
   name: "board.send-decision",
-  input: decisionRequest.refine(input => !!input.text.trim() || !!input.images?.length, "Provide text or a photo."),
+  input: decisionRequest.refine(input => !!input.text.trim() || !!input.images?.length, "请提供文字或图片。"),
   output: z.object({ ok: z.literal(true), recipientId: id, messageId: z.string().uuid() }),
 });
 export type DecisionInput = z.input<typeof sendDecision.input>;

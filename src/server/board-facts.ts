@@ -18,7 +18,7 @@ import { tool } from "./coordinator";
 type Sdk = PluginHandlerContext["paseo"];
 type Cycle = NonNullable<Preferences["factCycle"]>;
 const ttl = 10 * 60 * 1000;
-const stale = "The coordinator, project scope, evidence or digest authorization changed. Refresh the board.";
+const stale = "协调者、项目范围、依据或摘要授权已变更。请刷新看板。";
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const id = z.string().min(1).max(256);
 const queries: Record<BoardFact["kind"], RegExp> = {
@@ -57,10 +57,10 @@ export function verifiedBoardFact(row: SessionRow, evidence: Evidence, scope: Pr
       `管理项目为 ${row.projectId}，Orca 原项目为 ${sourceProjectId}。`,
   };
   const sources = {
-    report: "Orca agent read + runtime status",
+    report: "Orca 智能体读取 + 运行状态",
     status: "Orca worktree ps",
-    managed: "Orca worktree ps + repo list · Coordinator Board project scope",
-    project: "Orca worktree ps + repo list · Coordinator Board project scope",
+    managed: "Orca worktree ps + repo list · 协调看板项目范围",
+    project: "Orca worktree ps + repo list · 协调看板项目范围",
   };
   return { kind, evidenceId: evidence.id, recipientId: row.id, projectId: row.projectId, sourceProjectId, answer: answers[kind], source: sources[kind] };
 }
@@ -194,8 +194,8 @@ export class BoardFacts {
     if (!row || row.nativePending || row.status !== "idle") throw Error(stale);
     const previous = scope.factHistory[key];
     if (previous && previous.evidenceId !== evidenceId) throw Error(stale);
-    if (previous?.delivery === "sent") return "This verified answer was already accepted by Orca.";
-    if (previous && previous.delivery !== "recorded") throw Error("The prior delivery is unconfirmed. Check the recipient session before sending anything else.");
+    if (previous?.delivery === "sent") return "Orca 已接受这条已核验的答复。";
+    if (previous && previous.delivery !== "recorded") throw Error("上一次送达尚未确认。请先检查接收会话，再发送其他内容。");
     const observed = await this.reader.read(paseo,row,true);
     const live = (await paseo.agents.ref(target).refresh())?.agent;
     if (!observed || observed.id !== evidenceId || !live || live.id !== target || live.internal || live.archivedAt ||
@@ -217,17 +217,17 @@ export class BoardFacts {
       s.factHistory[key] = {...fact, recordedAt:previous?.recordedAt ?? new Date(this.now()).toISOString(), delivery:"pending", senderId:caller,messageId};
     });
     const settle = (delivery: BoardFact["delivery"]) => this.store.change(s=>{ if(s.factHistory[key]?.messageId===messageId) s.factHistory[key].delivery=delivery; });
-    const outcome = await this.fleet.deliver({ messageId, to: target as SessionId, text: body, subject: "Coordinator Board fact",
+    const outcome = await this.fleet.deliver({ messageId, to: target as SessionId, text: body, subject: "协调看板事实",
       from: { kind: "agent", session: caller as SessionId }, whenWorking: "refuse" }).catch(() => null);
     if (outcome?.status === "refused") {
       settle("recorded");
-      throw Error("Orca did not take the sourced delivery (" + outcome.reason + "). No unsigned message or automatic retry was sent.");
+      throw Error("Orca 未接受带来源的送达（" + outcome.reason + "）。未发送未签名消息，也未自动重试。");
     }
     if (outcome?.status !== "delivered") {
       settle("unconfirmed");
-      throw Error("Orca did not confirm the sourced delivery. No unsigned message or automatic retry was sent.");
+      throw Error("Orca 未确认带来源的送达。未发送未签名消息，也未自动重试。");
     }
     settle("sent");
-    return "Orca accepted the informational answer for the worker from the coordinator.";
+    return "Orca 已接受协调者给该工作者的信息性答复。";
   }
 }

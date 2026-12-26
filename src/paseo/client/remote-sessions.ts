@@ -82,7 +82,7 @@ export async function readRemoteSessions(
   if (!scope.selected.length || !active()) return [];
   // An already outstanding request may complete after a host is hidden. Stop
   // before asking for another page or reading that host's workspace metadata.
-  const checkScope = () => { if (!active()) throw Error("Remote session scope changed"); };
+  const checkScope = () => { if (!active()) throw Error("远程会话范围已变更"); };
   const agents = await readPages<AgentEntry>(page => {
     checkScope();
     return client.agents.list({
@@ -108,7 +108,7 @@ export async function readRemoteHistorySession(client:Pick<Client,"agents"|"work
   const result = await client.agents.ref(id).refresh();
   if (!active() || !result?.project || result.agent.id !== id || result.agent.archivedAt || result.agent.internal) return false;
   const workspaces = result.agent.workspaceId ? await readPages<Workspace>(page => {
-    if (!active()) throw Error("Remote history scope changed");
+    if (!active()) throw Error("远程历史范围已变更");
     return client.workspaces.list({filter:{includeBackground:true},sort:[{key:"project_id",direction:"asc"}],page});
   }) : [];
   if (!active()) return false;

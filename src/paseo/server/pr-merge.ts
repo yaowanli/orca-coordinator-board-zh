@@ -123,7 +123,7 @@ export function githubMergeApi(gh: Gh) {
       ]);
       const { data } = response.parse(JSON.parse(output));
       if (data.repository.nameWithOwner !== target.repo || data.repository.pullRequest.number !== target.number)
-        throw Error("GitHub response target mismatch");
+        throw Error("GitHub 返回的目标不匹配");
       return { viewer: data.viewer.id, repo: data.repository };
     },
     async merge(state: State, method: MergeMethod): Promise<string | null> {
@@ -148,7 +148,7 @@ export function githubMergeApi(gh: Gh) {
         merged.headRefOid !== pull.headRefOid ||
         merged.baseRefName !== pull.baseRefName
       )
-        throw Error("GitHub response commit mismatch");
+        throw Error("GitHub 返回的提交不匹配");
       return merged.mergeCommit?.oid ?? null;
     },
   };
@@ -301,7 +301,7 @@ export class PullMerges {
       });
     } catch {
       // GitHub's confirmed outcome must still reach the person who clicked Merge.
-      console.warn("Could not save the confirmed PR merge to board history.");
+      console.warn("无法将已确认的 PR 合并保存到看板历史。");
     }
   }
 

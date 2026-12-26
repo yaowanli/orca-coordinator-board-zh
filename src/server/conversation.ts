@@ -48,7 +48,7 @@ export function excerpt(page: Page): Evidence {
     const text = item.text.trim();
     if (item.type === "user_message") {
       messageIds = [item.messageId, item.clientMessageId].filter((id): id is string => !!id);
-      if (messageIds.length && text.startsWith("[Coordinator Board · ")) {
+      if (messageIds.length && text.startsWith("[协调看板 · ")) {
         const hash=createHash("sha256").update(item.text).digest("hex");
         for (const id of messageIds) boardMessageHashes.set(id,hash);
       }

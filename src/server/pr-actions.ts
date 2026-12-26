@@ -57,7 +57,7 @@ export function githubPullActionApi(gh: Gh) {
       const output = await graphql(["-f", "query=" + query, "-f", "owner=" + owner, "-f", "name=" + name, "-F", "number=" + target.number]);
       const { data } = response.parse(JSON.parse(output));
       if (data.repository.nameWithOwner !== target.repo || data.repository.pullRequest.number !== target.number)
-        throw Error("GitHub response target mismatch");
+        throw Error("GitHub 返回的目标不匹配");
       return { viewer: data.viewer.id, repo: data.repository };
     },
     async apply(state: PullActionState, action: PullAction): Promise<void> {
@@ -65,7 +65,7 @@ export function githubPullActionApi(gh: Gh) {
       const output = await graphql(["-f", "query=" + mutations[action], "-f", "id=" + pull.id]);
       const parsed = mutationResponse[action].parse(JSON.parse(output)).data;
       const after = "convertPullRequestToDraft" in parsed ? parsed.convertPullRequestToDraft.pullRequest : parsed.closePullRequest.pullRequest;
-      if (after.id !== pull.id || !reached(after, action)) throw Error("GitHub response state mismatch");
+      if (after.id !== pull.id || !reached(after, action)) throw Error("GitHub 返回的状态不匹配");
     },
   };
 }

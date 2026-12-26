@@ -50,7 +50,7 @@ export function trackedReviewTool(prefs: PreferenceStore, tracked: TrackedDecisi
       const sessions = await managedRowsForCoordinator(paseo, prefs, agent.id);
       const scope = () => {
         const current = prefs.read();
-        if (current.coordinator !== agent.id || !current.projects.length) throw Error("Coordinator scope changed");
+        if (current.coordinator !== agent.id || !current.projects.length) throw Error("协调者范围已变更");
         return new Set(current.projects);
       };
       const records = tracked.read(scope(), sessions, {items:[], projects:[]});
@@ -64,14 +64,14 @@ export function trackedReviewTool(prefs: PreferenceStore, tracked: TrackedDecisi
       if (review) {
         const item = items.find(record => record.key === review.key && record.fingerprint === review.fingerprint);
         const source = item && !item.sessionHost && sessions.find(s => s.id === item.sessionId && s.projectId === item.projectId);
-        if (!source || !item || source.nativePending || source.status !== "idle") return {text:"No current completion evidence."};
+        if (!source || !item || source.nativePending || source.status !== "idle") return {text:"当前没有完成依据。"};
         const evidence = await reader.read(paseo, source, true);
         const again = await managedRowsForCoordinator(paseo,prefs,agent.id);
         const current = again.find(s => s.id === source.id && s.projectId === source.projectId && !s.nativePending && s.status === "idle");
-        if (!current || current.activityAt !== source.activityAt || !isCurrentMembership(current,prefs.read())) return {text:"Source session changed."};
+        if (!current || current.activityAt !== source.activityAt || !isCurrentMembership(current,prefs.read())) return {text:"来源会话已变化。"};
         const clarifications = prefs.read().clarifications;
-        if (evidence?.lastInputIds?.some(id => clarifications[id])) return {text:"A clarification is not completion evidence."};
-        if (!matchesReviewEvidence(item,evidence ?? null,review.evidenceId,review.quote)) return {text:"The completion evidence has changed or does not identify this record."};
+        if (evidence?.lastInputIds?.some(id => clarifications[id])) return {text:"补充问答不能作为完成依据。"};
+        if (!matchesReviewEvidence(item,evidence ?? null,review.evidenceId,review.quote)) return {text:"完成依据已变化，或无法对应此记录。"};
         return {text:close(item, review.quote)};
       }
       const closed:string[] = [];

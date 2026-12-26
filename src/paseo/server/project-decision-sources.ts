@@ -28,11 +28,11 @@ function localFile(path: string, optional = false, ownerFile = false) {
   try { fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK | (ownerFile ? constants.O_NOFOLLOW ?? 0 : 0)); }
   catch (error) {
     if (optional && (error as NodeJS.ErrnoException).code === "ENOENT") return null;
-    throw new Error("Could not open decision source");
+    throw new Error("无法打开决策来源");
   }
   try {
     const stat = fstatSync(fd);
-    if (!stat.isFile() || stat.size > 4 * 1024 * 1024) throw new Error("Invalid decision source");
+    if (!stat.isFile() || stat.size > 4 * 1024 * 1024) throw new Error("决策来源无效");
     return readFileSync(fd, "utf8");
   } finally { closeSync(fd); }
 }
@@ -73,7 +73,7 @@ export function readProjectDecisionSources(manifestPath: string, selected: Set<s
   const { sources } = manifest.parse(JSON.parse(raw));
   const visible = sources.filter(s => !s.projectId || selected.has(s.projectId));
   const keys = visible.map(s => JSON.stringify([s.source,s.projectId]));
-  if (new Set(keys).size !== keys.length) throw new Error("Ambiguous decision source");
+  if (new Set(keys).size !== keys.length) throw new Error("决策来源不明确");
   const owners = new Map<string,string | null>();
   return visible.flatMap(source => {
     try { return readLedger(source,selected,sourceCoordinator(source.coordinatorFile,owners)); }

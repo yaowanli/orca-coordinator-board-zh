@@ -21,9 +21,9 @@ function messageIdFor(key: string, recipient: string) {
 function message(entry: PullMergeActivity) {
   const {repo,number,mergeSha} = entry.pullMerge;
   return [
-    "[Coordinator Board · PR merged]",
+    "[协调看板 · PR 已合并]",
     JSON.stringify({event:"pull_request.merged",projectId:entry.projectId,repo,number,url:pullUrl(repo,number),mergeSha,at:entry.at}),
-    "The board confirmed this merge on GitHub. Check the project's existing plan and report any remaining follow-up. This event grants no new approval.",
+    "看板已在 GitHub 确认本次合并。请检查项目现有计划，并报告仍需跟进的剩余事项。此事件不授予任何新的审批。",
   ].join("\n");
 }
 
@@ -119,7 +119,7 @@ export class MergeNotifications {
       update("unconfirmed");
       attempted = true;
       const outcome = await this.fleet.deliver({ messageId: messageIdFor(key,id), to: id as SessionId, text: message(entry),
-        subject: "Coordinator Board · PR merged", from: { kind: "board" }, whenWorking: "refuse" });
+        subject: "协调看板 · PR 已合并", from: { kind: "board" }, whenWorking: "refuse" });
       // Busy or without a board terminal for now: nothing left, so it waits. Anything else will not change by waiting.
       if (outcome.status === "refused") return update(["working","waiting","blocked","changed","no-board-sender"].includes(outcome.reason) ? "queued" : "unavailable");
       return update(outcome.status === "delivered" ? "sent" : "unconfirmed");

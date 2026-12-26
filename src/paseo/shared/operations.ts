@@ -81,7 +81,7 @@ export const requestWork = defineRpc({
     ...messageFields,
     text: z.string().trim().max(24000),
     images: workImages.optional(),
-  }).refine(({text, images}) => !!text || !!images?.length, "Provide text or a photo."),
+  }).refine(({text, images}) => !!text || !!images?.length, "请提供文字或图片。"),
   output: z.object({ ok: z.boolean() }),
 });
 export type Operations = z.output<typeof operationState.output>;

@@ -47,7 +47,7 @@ export class SessionPhotoStore {
   }
 
   private references(directory: string) {
-    if (!lstatSync(directory).isDirectory()) throw Error("Invalid photo directory");
+    if (!lstatSync(directory).isDirectory()) throw Error("图片目录无效");
     return manifest.parse(JSON.parse(readFileSync(join(directory, "photos.json"), "utf8")));
   }
 

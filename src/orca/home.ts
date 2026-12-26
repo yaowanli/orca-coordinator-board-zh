@@ -72,7 +72,7 @@ export class CoordinatorHome {
       if (outcome.kind === 'refused') throw new Error(outcome.message)
       await this.sleep(SETTLE_WAIT_MS)
     }
-    throw new Error(outcome.kind === 'ok' ? 'orca repo add answered, but the repo list does not show the folder' : outcome.message)
+    throw new Error(outcome.kind === 'ok' ? 'orca repo add 已响应，但仓库列表中仍未显示该文件夹' : outcome.message)
   }
 
   /** Writes only what differs from what Orca shows now. Cosmetic: a failed write leaves it for the next ensure. */

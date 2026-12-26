@@ -36,8 +36,8 @@ const reportInput = z.object({
   text: z.string().trim().min(1).max(2000),
 });
 
-const personHeld = "A person has a record on this card";
-const questionOpen = "Your earlier question on this card is still open, and the card holds one question until a person answers it";
+const personHeld = "这张卡片上已有人工记录";
+const questionOpen = "你之前在这张卡片上的问题仍未得到回答；在有人回答之前，卡片只保留一个问题";
 
 /**
  * A card holds one note, so a report never replaces a person's record or an agent question no reply has answered:
@@ -48,16 +48,16 @@ export function recordReport(store: NoteStore, sessionId: string, report: z.infe
   answers: Preferences["answers"] = {}): ToolResult & { held?: string } {
   const current = store.visible(new Set([sessionId]))[sessionId];
   if (current && current.kind !== "clear" && current.origin !== "agent") {
-    return { isError: true, held: personHeld, text: personHeld + ". Leave your update in the session." };
+    return { isError: true, held: personHeld, text: personHeld + "。请将会话中的更新保留在原会话中。" };
   }
   if (openAgentQuestion(current, answers, sessionId)) {
-    return { isError: true, held: questionOpen, text: questionOpen + ". Report again after the answer arrives, and keep any other question in the session meanwhile." };
+    return { isError: true, held: questionOpen, text: questionOpen + "。请在收到回答后重新报告，同时将其他问题保留在原会话中。" };
   }
   const result = store.update({
     sessionId, ...report, expectedRevision: current?.revision ?? 0,
   }, "agent");
-  return result.ok ? { text: "Reported on your own Coordinator Board card." } :
-    { isError: true, text: "The card changed. Leave your update in the session." };
+  return result.ok ? { text: "已在你自己的协调看板卡片上报告。" } :
+    { isError: true, text: "卡片已变化。请将会话中的更新保留在原会话中。" };
 }
 
 export function tool<I extends z.ZodType>(audience: Tool["audience"], input: I, execute: (input: z.output<I>, context: ToolContext) => Promise<ToolResult>): Tool {
@@ -127,13 +127,13 @@ export function coordinatorCommands(prefs: PreferenceStore, reader: Conversation
     const scope = prefs.read();
     // Paseo gives report_to_board only to a session whose reporting metadata is set; the coordinator reports on its own card.
     if (scope.coordinator !== agent.id && (!canReport(agent.id) || !managedSessions(rows, scope).some(r => r.id === agent.id))) {
-      return { isError: true, text: "Board reporting is disabled for this session." };
+      return { isError: true, text: "此会话已禁用看板报告。" };
     }
     // The work item hears the report first and on its own: the card note is a display a person may hold, the
     // work item's phase is the record, and a person's note must not swallow a worker's done.
     const tracked = scope.coordinator !== agent.id && !!work?.reported(agent.id, input);
     const { held, ...result } = recordReport(notes, agent.id, input, scope.answers);
-    if (held && tracked) return { text: "Recorded the report on your board work item. " + held + ", so the card note was left as is." };
+    if (held && tracked) return { text: "已将报告记录到你的看板工作项。" + held + "，因此卡片备注保持不变。" };
     return result;
   });
   return { read, classify, report, ...served };

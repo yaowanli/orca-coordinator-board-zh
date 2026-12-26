@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "coordinator-board",
   "name": "协调看板（中文版）",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "按项目汇总 Orca 智能体会话，并在右侧栏或全屏看板中直接回复等待你处理的提问、权限请求和 PR（中文二开版）。",
   "author": {
     "name": "yaowanli"
@@ -13,15 +13,45 @@
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.webp",
-    "alt": "Coordinator Board for Orca: a focus view of one pending decision above a matrix of projects and session states."
+    "alt": "协调看板：一条待处理决策的专注视图，下方是项目与会话状态矩阵。"
   },
   "screenshots": [
-    { "path": "assets/screenshots/1-inbox-dark.webp", "alt": "Inbox view listing decisions by urgency with the selected decision open on the right.", "caption": "Inbox: every session waiting on you, most urgent first", "theme": "dark" },
-    { "path": "assets/screenshots/2-focus-light.webp", "alt": "Focus view showing a single overdue decision with a recommendation and a reply box.", "caption": "Focus: one decision at a time, with J/K/S shortcuts", "theme": "light" },
-    { "path": "assets/screenshots/3-matrix-dark.webp", "alt": "Matrix view with a ribbon of decisions and a table of projects by session state.", "caption": "Matrix: projects against session states at a glance", "theme": "dark" },
-    { "path": "assets/screenshots/6-reply-light.webp", "alt": "A reply card with option buttons that fill the reply, plus questions and answers below.", "caption": "Answer in place: options fill the reply, questions stay on the card", "theme": "light" },
-    { "path": "assets/screenshots/4-ledger-light.webp", "alt": "A coordinator's decision record with single and multiple choice questions.", "caption": "Coordinator decision records with recommended options", "theme": "light" },
-    { "path": "assets/screenshots/5-merge-dark.webp", "alt": "A merge review card showing branches, reviewed HEAD, checks and merge method buttons.", "caption": "Review and merge pull requests from the board", "theme": "dark" }
+    {
+      "path": "assets/screenshots/1-inbox-dark.webp",
+      "alt": "收件箱视图：按紧急程度列出决策，右侧显示当前选中的决策。",
+      "caption": "Inbox: every session waiting on you, most urgent first",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshots/2-focus-light.webp",
+      "alt": "专注视图：显示单条逾期决策及建议回复输入框。",
+      "caption": "Focus: one decision at a time, with J/K/S shortcuts",
+      "theme": "light"
+    },
+    {
+      "path": "assets/screenshots/3-matrix-dark.webp",
+      "alt": "矩阵视图：顶部为决策快捷条，主体为各项目的会话状态表。",
+      "caption": "Matrix: projects against session states at a glance",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshots/6-reply-light.webp",
+      "alt": "A reply card with option buttons that fill the reply, plus questions and answers below.",
+      "caption": "Answer in place: options fill the reply, questions stay on the card",
+      "theme": "light"
+    },
+    {
+      "path": "assets/screenshots/4-ledger-light.webp",
+      "alt": "协调者的决策记录，包含单选与多选问题。",
+      "caption": "Coordinator decision records with recommended options",
+      "theme": "light"
+    },
+    {
+      "path": "assets/screenshots/5-merge-dark.webp",
+      "alt": "A merge review card showing branches, reviewed HEAD, checks and merge method buttons.",
+      "caption": "在看板中审查并合并 PR",
+      "theme": "dark"
+    }
   ],
   "engines": {
     "orca": ">=1.4.259"
@@ -41,7 +71,7 @@
     "panels": [
       {
         "id": "coordinator-board",
-        "title": "Coordinator Board",
+        "title": "协调看板",
         "icon": "blocks",
         "entry": "src/panel.tsx",
         "ui": "components"
@@ -50,7 +80,7 @@
     "customEditors": [
       {
         "id": "dashboard",
-        "title": "Coordinator Board",
+        "title": "协调看板",
         "extensions": [
           ".coordinator-board"
         ],
@@ -61,15 +91,15 @@
     "commands": [
       {
         "id": "open-dashboard",
-        "title": "Coordinator Board: Open dashboard"
+        "title": "协调看板：打开全屏看板"
       }
     ],
     "statusBarItems": [
       {
         "id": "waiting",
-        "text": "Board",
+        "text": "看板",
         "icon": "blocks",
-        "tooltip": "Coordinator Board",
+        "tooltip": "协调看板",
         "command": "open-dashboard"
       }
     ],

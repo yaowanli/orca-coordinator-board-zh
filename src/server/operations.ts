@@ -109,7 +109,7 @@ export async function sendCoordinatorRequest(fleet: Pick<Fleet, "view" | "delive
   options.beforeSend?.(messageId);
   const outcome = await fleet.deliver({
     messageId, to: expected as SessionId, text: options.boardMade ? BOARD_PREFIX + "\n" + text : text,
-    subject: "Coordinator Board", from: { kind: "person" }, whenWorking: "refuse", photos: options.photos?.(messageId) ?? [],
+    subject: "协调看板", from: { kind: "person" }, whenWorking: "refuse", photos: options.photos?.(messageId) ?? [],
   });
   if (outcome.status === "refused") {
     if (outcome.reason === "working" || outcome.reason === "waiting" || outcome.reason === "blocked") {

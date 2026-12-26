@@ -1,6 +1,6 @@
 {
   "name": "orca-coordinator-board-zh",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "private": true,
   "description": "Orca 协调看板中文二开版：按项目汇总智能体会话，直接回复等待处理的提问、权限请求和 PR。",
   "license": "MIT",

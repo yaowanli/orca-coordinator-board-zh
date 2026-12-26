@@ -51,7 +51,7 @@ export type ChannelDeps = {
 const LOCALE = 'locale'
 /** The board's own terminal that chat mail is sent from: { terminalId, workspaceId }. */
 const MAILBOX = 'mailbox'
-const MAILBOX_TITLE = 'Coordinator Board mail'
+const MAILBOX_TITLE = '协调看板消息'
 const LEGACY_SELECTION = 'selectedProjects'
 /** The HMAC key of the channel's caller tokens; made once. */
 const CHANNEL_SECRET = 'channelSecret'
@@ -75,7 +75,7 @@ async function isCheckout(path: string): Promise<boolean> {
 
 export const hostFiles: FileDeps = {
   async ensureDashboard(root) {
-    if (!isAbsolute(root)) throw new Error('not a local path')
+    if (!isAbsolute(root)) throw new Error('不是本机路径')
     const target = join(root, DASHBOARD_FILE)
     await mkdir(dirname(target), { recursive: true })
     const text = dashboardFileText()
