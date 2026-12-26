@@ -12,15 +12,15 @@ export const boardViewSetting = defineSettings({
 });
 
 export function boardViewLabel(mode: BoardViewMode, t: Translate) {
-  if (mode === "inbox") return t("인박스", "Inbox");
-  if (mode === "focus") return t("집중", "Focus");
-  if (mode === "matrix") return t("매트릭스", "Matrix");
-  return t("기존", "Classic");
+  if (mode === "inbox") return t("收件箱", "Inbox");
+  if (mode === "focus") return t("专注视图", "Focus");
+  if (mode === "matrix") return t("矩阵", "Matrix");
+  return t("经典", "Classic");
 }
 
 export function boardViewDescription(mode: BoardViewMode, t: Translate) {
-  if (mode === "inbox") return t("왼쪽 목록에서 결정을 고르고 오른쪽에서 한 건씩 읽고 답합니다.", "Pick a decision from the list and answer it in the detail pane.");
-  if (mode === "focus") return t("가장 급한 결정 한 건만 크게 띄우고, 처리하면 다음 결정으로 넘어갑니다.", "Shows the most urgent decision on its own and moves to the next one when you finish.");
-  if (mode === "matrix") return t("프로젝트와 상태를 한 표로 봅니다. 위의 띠에는 결정이 급한 순서로 놓입니다.", "Shows projects by state in one table, with decisions ranked in a strip above.");
-  return t("결정, 기록, 세션 진행을 한 화면에 차례로 쌓습니다.", "Stacks decisions, history and session progress on one page.");
+  if (mode === "inbox") return t("从列表中选择决策，并在详情面板中答复。", "Pick a decision from the list and answer it in the detail pane.");
+  if (mode === "focus") return t("单独显示最紧急的决策，处理完成后自动切换到下一个。", "Shows the most urgent decision on its own and moves to the next one when you finish.");
+  if (mode === "matrix") return t("以一张表按状态显示项目，上方条带按紧急程度排列决策。", "Shows projects by state in one table, with decisions ranked in a strip above.");
+  return t("在同一页面依次堆叠决策、记录和会话进度。", "Stacks decisions, history and session progress on one page.");
 }

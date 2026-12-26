@@ -55,36 +55,36 @@ export function coordinatorWorkspaces(world: World, focusedId: string | null, se
 
 /** The coordinator home's workspace, registering the folder with Orca the first time. */
 async function homeWorkspace(fleet: Fleet, t: T): Promise<WorkspaceRecord> {
-  const fail = (detail: string) => new Error(t("코디네이터 운영 폴더를 Orca 프로젝트로 열지 못했습니다. ", "Could not open the coordinator home as an Orca project. ") + detail);
+  const fail = (detail: string) => new Error(t("无法将协调者主目录作为 Orca 项目打开。 ", "Could not open the coordinator home as an Orca project. ") + detail);
   if (!fleet.home) throw fail("");
   await fleet.home.ensure(t).catch((error: unknown) => { throw fail(error instanceof Error ? error.message : String(error)); });
   fleet.invalidate();
   const workspace = fleet.home.workspace(await fleet.view({ maxAgeMs: 0 }));
-  if (!workspace) throw fail(t("Orca가 이 폴더의 워크스페이스를 아직 보여 주지 않습니다. 잠시 뒤 다시 누르세요.", "Orca does not list the folder's workspace yet. Try again in a moment."));
+  if (!workspace) throw fail(t("Orca 尚未列出该文件夹的工作区。请稍后重试。", "Orca does not list the folder's workspace yet. Try again in a moment."));
   return workspace;
 }
 
 const prompts = {
-  ko: "관리 프로젝트의 다이제스트를 한국어로 갱신하세요. coordinator-board review로 완료된 단독 병합 기록을 정리하세요. 다른 확인 기록은 원 세션에서 완료 근거가 확인된 경우에만 이 명령으로 닫으세요. coordinator-board read로 최근 근거를 확인하고 coordinator-board classify로 기록하세요. 각 질문에는 당사자가 정할 한 문장을 content.question에 적으세요. 근거·기존 기준에서 제안할 수 있는 가장 타당한 답장 하나를 content.recommendation에, 간단한 이유를 content.recommendationReason에 적으세요. 증거에 실제 답장 문장이 없어도 근거 있는 제안은 작성할 수 있습니다. 판단에 필요한 정보가 부족하면 결정을 지어내지 말고 필요한 정보를 content.needsInput에 적으세요. 예전에 판단한 질문도 needsRecommendation이 표시되면 갱신하세요. 진행 보고와 이미 정해진 사항은 내 결정에서 내리고, 직접 결정할 안건을 먼저 보고하세요.",
+  zh: "请用中文更新管理项目的摘要。通过 coordinator-board review 整理已完成的独立合并记录。其他确认记录只有在原会话中确认完成依据后，才用此命令关闭。通过 coordinator-board read 查看最近依据，并通过 coordinator-board classify 记录。每个问题都要在 content.question 中写入一句由当事人决定的话。把根据依据或现有标准可以提出的最合理的一条答复写入 content.recommendation，并在 content.recommendationReason 中写明简要理由。即使证据中没有实际的答复句子，也可以写出有依据的建议。如果判断所需信息不足，不要编造决策，请在 content.needsInput 中写明所需信息。此前已判断过的问题如果显示 needsRecommendation，也请更新。把进度报告和已确定的事项从我的决策中移除，并优先报告需要直接决策的事项。",
   en: "Refresh the digest for managed projects in English. Use coordinator-board review for verified standalone merges and coordinator checks with completion evidence from the originating session. Inspect recent evidence with coordinator-board read and use coordinator-board classify to record your findings. For every genuine human decision, write one short question in content.question. When evidence or an established preference supports it, propose one editable, ready-to-send reply in content.recommendation and give a brief reason in content.recommendationReason. The proposed wording may be new. If essential input is missing, name it in content.needsInput without inventing the person's choice. Revisit earlier decisions marked needsRecommendation. Keep progress reports and resolved matters out of My decisions, and report the remaining decisions first.",
 };
-export const digestPrompt = prompts.ko + " 이번 요청은 조회와 분류만 맡깁니다.";
+export const digestPrompt = prompts.zh + " 本次请求只负责查询和分类。";
 export const englishDigestPrompt = prompts.en + " Limit this request to reading and classification.";
 
 /** Paseo's digestWithFactReplies, naming the fact command and its flags instead of the tool. */
-export function digestWithFactReplies(language: "ko" | "en", cycleId: string) {
+export function digestWithFactReplies(language: "zh" | "en", cycleId: string) {
   const command = "coordinator-board fact --cycle " + cycleId + " --session <sessionId> --evidence <evidenceId>";
-  const instructions = language === "ko"
-    ? "이번 다이제스트에서 보드가 단독 사실 질문으로 식별한 세션(coordinator-board read 목록의 factCandidate)에는 `" + command + "`로 답하세요. 이 명령이 허용한 대상·근거에 대해서만 코디네이터 이름으로 확인된 사실을 보낼 수 있습니다. 다른 방식의 메시지 전송은 요청하지 않았습니다. 처리 결과와 사람이 결정할 안건을 구분하세요."
+  const instructions = language === "zh"
+    ? "本次摘要中看板识别为独立事实问题的会话(coordinator-board read 列表中的 factCandidate)中 `" + command + "` 来答复。只有针对该命令允许的对象与依据，才能以协调者名义发送已确认的事实。未要求通过其他方式发送消息。请区分处理结果与需要人工决定的事项。"
     : "For this digest, run `" + command + "` for standalone factual questions identified by the board (factCandidate in the coordinator-board read listing). Only that command may send its verified facts as the coordinator. Do not send a message by any other route. Report handled items separately from human decisions.";
   return prompts[language] + " " + instructions + " " + JSON.stringify({ cycleId });
 }
 
-export function recommendationPrompt(sessionId: string, language: "ko" | "en") {
+export function recommendationPrompt(sessionId: string, language: "zh" | "en") {
   const target = JSON.stringify({ sessionId });
   return language === "en"
     ? `Review only this decision card: ${target}. Use coordinator-board read to check the latest source. If a person must decide, use coordinator-board classify to save content.question as one concrete question. Propose one ready-to-send reply in content.recommendation with a brief recommendationReason grounded in the evidence or an established preference. Label it as a proposal, never as the person's decision. If essential information is missing, record exactly what is needed in content.needsInput. Don't invent a title, preference, approval or a fact. If the question has already been resolved, classify the evidence accordingly. This request only updates the card. Do not message the worker or carry out the proposed action.`
-    : `결정 카드 한 건만 검토해 주세요. 대상은 ${target}입니다. coordinator-board read로 최신 발췌를 읽고, 사람 결정이 필요하면 coordinator-board classify의 content.question에 결정할 질문 한 문장을 기록하세요. 대화 근거나 이미 정한 기준으로 추천할 수 있으면 content.recommendation에 바로 보낼 완결된 답장 한 개, recommendationReason에 그 이유를 짧게 적으세요. 사용자가 이미 결정했다고 표현하지 마세요. 필수 정보가 부족하면 content.needsInput에 무엇을 알려줘야 하는지 적고 제목·취향·승인·사실을 지어내지 마세요. 이미 해결됐다면 근거에 맞게 분류하세요. 이번에는 이 카드만 갱신하고 작업자에게 메시지를 보내거나 추천한 행동을 실행하지 마세요.`;
+    : `请只审查一张决策卡片。对象是 ${target}。请通过 coordinator-board read 读取最新摘录；如果需要人工决策，请在 coordinator-board classify 的 content.question 中记录一句需要决定的问题。如果可以根据对话依据或已有标准给出建议，请在 content.recommendation 中写入一条可直接发送的完整答复，并在 recommendationReason 中简要写明理由。不要表述为用户已经做出决定。如果缺少必要信息，请在 content.needsInput 中写明需要告知什么，不要编造标题、偏好、审批或事实。如果已经解决，请根据依据进行分类。本次只更新这张卡片，不要向工作者发送消息，也不要执行建议的动作。`;
 }
 
 /** A message the board wrote itself carries this first line after the delivery marker (AGENTS.md). */
@@ -98,11 +98,11 @@ function requestUuid(content: unknown[]) {
 export async function sendCoordinatorRequest(fleet: Pick<Fleet, "view" | "deliver">, store: PreferenceStore, t: T,
   expected: string, key: string, text: string, options: { reserveMessage?: (originalId: string) => string; beforeSend?: (messageId: string) => void; boardMade: boolean;
     images?: WorkImage[]; photos?: (messageId: string) => string[] }) {
-  if (store.read().coordinator !== expected) throw new Error(t("현재 코디네이터를 다시 확인해 주세요.", "Check the current coordinator again."));
-  if (!store.read().projects.length) throw new Error(t("관리할 프로젝트를 하나 이상 선택하세요.", "Choose at least one project to manage."));
+  if (store.read().coordinator !== expected) throw new Error(t("请重新检查当前协调者。", "Check the current coordinator again."));
+  if (!store.read().projects.length) throw new Error(t("请至少选择一个要管理的项目。", "Choose at least one project to manage."));
   const session = (await fleet.view({ maxAgeMs: 0 })).sessions.get(expected as SessionId);
-  if (!session) throw new Error(t("코디네이터 세션을 찾을 수 없습니다. 세션을 확인하거나 새로 지정해 주세요.", "The coordinator session is gone. Check it or choose another."));
-  if (store.read().coordinator !== expected) throw new Error(t("코디네이터가 교체되었습니다. 새로 고쳐 주세요.", "The coordinator changed. Refresh the board."));
+  if (!session) throw new Error(t("协调者会话已不存在。请检查或重新选择。", "The coordinator session is gone. Check it or choose another."));
+  if (store.read().coordinator !== expected) throw new Error(t("协调者已变更。请刷新看板。", "The coordinator changed. Refresh the board."));
   const images = options.images;
   const originalId = requestUuid(images?.length ? [expected, key, text, images.map(photoDigest)] : [expected, key, text]);
   const messageId = options.reserveMessage?.(originalId) ?? originalId;
@@ -113,15 +113,15 @@ export async function sendCoordinatorRequest(fleet: Pick<Fleet, "view" | "delive
   });
   if (outcome.status === "refused") {
     if (outcome.reason === "working" || outcome.reason === "waiting" || outcome.reason === "blocked") {
-      throw new Error(t("코디네이터가 대기 상태일 때 요청할 수 있습니다. 지금 턴이 끝난 뒤 다시 보내 주세요.", "The coordinator takes requests when it is idle. Send this again after its current turn."));
+      throw new Error(t("协调者仅在空闲时接收请求。请在其当前回合结束后重新发送。", "The coordinator takes requests when it is idle. Send this again after its current turn."));
     }
-    if (outcome.reason === "content-changed") throw new Error(t("내용이 달라졌습니다. 새 요청으로 보내 주세요.", "The text changed. Send it as a new request."));
-    if (outcome.reason === "asleep") throw new Error(t("코디네이터 터미널이 닫혀 있습니다. 세션을 다시 열거나 새 코디네이터를 지정해 주세요.", "The coordinator's terminal is closed. Reopen the session or choose another coordinator."));
-    if (outcome.reason === "no-board-sender") throw new Error(t("채팅 코디네이터에 보낼 보드 메일 터미널을 열지 못했습니다. 워크스페이스를 연 뒤 다시 보내 주세요.", "Could not open the board's mail terminal for a chat coordinator. Open a workspace and try again."));
-    throw new Error(t("코디네이터에게 보내지 못했습니다. 세션 상태를 확인해 주세요.", "Could not send to the coordinator. Check its session.") + (outcome.detail ? " (" + outcome.detail + ")" : ""));
+    if (outcome.reason === "content-changed") throw new Error(t("内容已变更。请作为新请求发送。", "The text changed. Send it as a new request."));
+    if (outcome.reason === "asleep") throw new Error(t("协调者终端已关闭。请重新打开会话或选择其他协调者。", "The coordinator's terminal is closed. Reopen the session or choose another coordinator."));
+    if (outcome.reason === "no-board-sender") throw new Error(t("无法为聊天协调者打开看板邮件终端。请打开工作区后重试。", "Could not open the board's mail terminal for a chat coordinator. Open a workspace and try again."));
+    throw new Error(t("无法发送给协调者。请检查其会话。", "Could not send to the coordinator. Check its session.") + (outcome.detail ? " (" + outcome.detail + ")" : ""));
   }
   if (outcome.status === "unconfirmed") {
-    throw new Error(t("전송 결과를 확인하지 못했습니다. 같은 요청을 다시 누르면 보낸 기록만 확인합니다.", "Could not confirm the send. Pressing the same request again only checks what was sent."));
+    throw new Error(t("无法确认发送结果。再次点击同一请求只会检查已发送的内容。", "Could not confirm the send. Pressing the same request again only checks what was sent."));
   }
   return { ok: true };
 }
@@ -132,7 +132,7 @@ export function registerOperations(server: PluginServerContext, store: Preferenc
   const photoDirectory = join(dataDir, "session-photos");
   const sessionPhotos = new SessionPhotoStore(photoDirectory);
   server.handle(readSessionPhoto, async ({ sessionId, messageId, index }) => sessionPhotos.read(sessionId, messageId, index));
-  const unsupportedPin = () => new Error(deps.t()("Orca에서는 플러그인이 워크스페이스를 고정할 수 없습니다.", "Orca does not let a plugin pin a workspace."));
+  const unsupportedPin = () => new Error(deps.t()("在 Orca 中，插件无法固定工作区。", "Orca does not let a plugin pin a workspace."));
 
   server.handle(coordinatorPinSettings, async () => ({ enabled: false, workspace: null }));
   server.handle(setCoordinatorAutoPin, async () => { throw unsupportedPin(); });
@@ -159,7 +159,7 @@ export function registerOperations(server: PluginServerContext, store: Preferenc
   });
   server.handle(setUsageRouting, async input => {
     store.change(scope => {
-      if (scope.routingRevision !== input.expectedRevision) throw new Error("배정 설정이 바뀌었습니다. 새로 고쳐 주세요.");
+      if (scope.routingRevision !== input.expectedRevision) throw new Error("分配设置已变更。请刷新。");
       if (scope.usageRouting !== input.enabled) {
         scope.usageRouting = input.enabled;
         scope.routingRevision++;
@@ -171,10 +171,10 @@ export function registerOperations(server: PluginServerContext, store: Preferenc
     if (input.modeId) {
       const provider = (await readDirectory(fleet.cli)).providers.find(p => p.id === input.provider);
       if (!provider?.workerModes?.some(mode => mode.id === input.modeId))
-        throw new Error(`${input.provider} 작업 권한 모드 '${input.modeId}'를 확인할 수 없습니다. 설정에서 사용할 수 있는 작업 권한을 선택하세요.`);
+        throw new Error(`${input.provider} 无法确认工作权限模式 '${input.modeId}'。请在设置中选择可用的工作权限。`);
     }
     store.change(scope => {
-      if (scope.routingRevision !== input.expectedRevision) throw new Error("배정 설정이 바뀌었습니다. 새로 고쳐 주세요.");
+      if (scope.routingRevision !== input.expectedRevision) throw new Error("分配设置已变更。请刷新。");
       const current = Object.hasOwn(scope.workerModeOverrides, input.provider) ? scope.workerModeOverrides[input.provider] : null;
       if (current === input.modeId) return;
       if (input.modeId === null) delete scope.workerModeOverrides[input.provider];
@@ -186,10 +186,10 @@ export function registerOperations(server: PluginServerContext, store: Preferenc
   server.handle(setProviderInclusion, async input => {
     const { providers } = await readDirectory(fleet.cli);
     if (!providers.some(p => p.id === input.provider))
-      throw new Error("현재 호스트에서 해당 실행기를 찾지 못했습니다. 목록을 새로 고쳐 주세요.");
+      throw new Error("在当前主机上未找到该提供商。请刷新列表。");
     store.change(scope => {
       if (scope.routingRevision !== input.expectedRevision)
-        throw new Error("다른 화면에서 배정 설정이 바뀌었습니다. 새로 고친 뒤 다시 선택하세요.");
+        throw new Error("分配设置已在其他界面更改。请刷新后重新选择。");
       const wasIncluded = !scope.excludedProviders.includes(input.provider);
       if (wasIncluded === input.included) return;
       if (input.included) scope.excludedProviders = scope.excludedProviders.filter(p => p !== input.provider);
@@ -202,7 +202,7 @@ export function registerOperations(server: PluginServerContext, store: Preferenc
     const catalog = input.candidates.length ? (await readDirectory(fleet.cli)).catalog : [];
     store.change(scope => {
       if (scope.routingRevision !== input.expectedRevision)
-        throw new Error("다른 화면에서 배정표가 바뀌었습니다. 새로 고친 뒤 다시 선택하세요.");
+        throw new Error("在其他界面中分配表已变更。请刷新后重新选择。");
       if (input.candidates.length) {
         validateCandidates(input.grade, input.candidates, includedCatalog(catalog, scope.excludedProviders), scope.routing[input.grade]);
         scope.routing[input.grade] = input.candidates;
@@ -222,15 +222,15 @@ export function registerOperations(server: PluginServerContext, store: Preferenc
     const verifyRoute = (scope: ReturnType<typeof store.read>) => {
       const route = resolveRoute("M", scope.routing, includedCatalog(catalog, scope.excludedProviders), false, scope.usageRouting ? usage : []);
       if (checkUsage !== (scope.usageRouting && !scope.routing.M) || !route || !sameRoute(route, input.expectedRoute))
-        throw new Error("코디네이터 모델 또는 권한 모드가 바뀌었습니다. 설정을 새로 고쳐 주세요.");
+        throw new Error("协调者模型或权限模式已变更。请刷新设置。");
     };
     verifyRoute(store.read());
     const mode = catalog.find(m => m.provider === input.expectedRoute.provider)?.coordinatorMode;
     if (!mode || (input.expectedModeId !== undefined && input.expectedModeId !== mode.id))
-      throw new Error("코디네이터 권한 모드를 확인할 수 없거나 바뀌었습니다. 설정에서 실행기·모델을 새로 고쳐 주세요.");
+      throw new Error("无法确认协调者权限模式，或该模式已变更。请在设置中刷新提供商·模型。");
     const candidates = coordinatorWorkspaces(world, focused, initial.projects, { project: fleet.home?.project(world) ?? null, title: homeNames(t).workspace });
     const picked = input.workspaceId ? candidates.find(w => w.id === input.workspaceId) : undefined;
-    if (input.workspaceId && !picked) throw new Error(t("고른 워크스페이스를 이 컴퓨터에서 찾을 수 없습니다. 목록을 새로 고쳐 주세요.", "The chosen workspace is not on this computer any more. Refresh the list."));
+    if (input.workspaceId && !picked) throw new Error(t("所选工作区已不在此电脑上。请刷新列表。", "The chosen workspace is not on this computer any more. Refresh the list."));
     return lifecycle.ensure({
       expectedCoordinator: input.expectedCoordinator, replace: input.replace,
       config: { provider: input.expectedRoute.provider + "/" + input.expectedRoute.model,
@@ -239,7 +239,7 @@ export function registerOperations(server: PluginServerContext, store: Preferenc
     });
   });
   server.handle(askDigest, async input => {
-    const language = input.language ?? "ko";
+    const language = input.language ?? "zh";
     const cycle = input.handleBoardFacts && facts ? await facts.prepareCycle(fleet.paseo, input.coordinator, input.requestKey) : null;
     if (cycle && facts) {
       return sendCoordinatorRequest(fleet, store, deps.t(), input.coordinator, input.requestKey, digestWithFactReplies(language, cycle),
@@ -261,7 +261,7 @@ export function registerOperations(server: PluginServerContext, store: Preferenc
         store.change(scope => {
           const reserved = scope.workRequestIds[key];
           if (reserved === originalId) messageId = originalId;
-          if (reserved && reserved !== messageId) throw new Error(t("내용이나 사진이 달라졌습니다. 새 요청으로 보내 주세요.", "The text or photos changed. Send it as a new request."));
+          if (reserved && reserved !== messageId) throw new Error(t("文本或图片已发生变化。请作为新请求发送。", "The text or photos changed. Send it as a new request."));
           scope.workRequestIds[key] = messageId;
         });
         if (input.images?.length) sessionPhotos.save(input.coordinator, messageId, input.images);

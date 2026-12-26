@@ -34,7 +34,7 @@ export function VerifiedSessionChip({ verify, ...props }: ChipProps) {
   return <span style={{ ...column, maxWidth: "100%", gap: 2 }}>
     <SessionChip {...props} onPress={() => void visit()} />
     {state !== "ready" && <span role="status" className="muted sm">{state === "checking"
-      ? t("세션 확인 중…", "Checking session…") : t("이 호스트에서 세션 연결을 확인하지 못했습니다.", "Could not verify this session on its host.")}</span>}
+      ? t("正在检查会话…", "Checking session…") : t("无法在其主机上验证此会话。", "Could not verify this session on its host.")}</span>}
   </span>;
 }
 
@@ -42,10 +42,10 @@ export function TrackedSessionChips({ links, title }: { links: TrackedSessionLin
   const { t } = useBoardLanguage();
   const { owner, source } = links;
   return <>
-    {owner && <VerifiedSessionChip key={owner.id} label={t("운영 코디네이터", "Operating coordinator")}
-      accessibilityLabel={title + " · " + t("운영 코디네이터 세션 열기", "Open operating coordinator session")}
+    {owner && <VerifiedSessionChip key={owner.id} label={t("记录所有者", "Operating coordinator")}
+      accessibilityLabel={title + " · " + t("打开运营协调者会话", "Open operating coordinator session")}
       onPress={owner.open} verify={owner.verify} />}
-    {source && <SessionChip label={owner ? t("원래 작업 세션", "Source work session") : t("연결 세션", "Linked session")}
-      accessibilityLabel={title + " · " + (owner ? t("원래 작업 세션 열기", "Open source work session") : t("연결된 세션 열기", "Open linked session"))} onPress={source} />}
+    {source && <SessionChip label={owner ? t("源工作会话", "Source work session") : t("关联会话", "Linked session")}
+      accessibilityLabel={title + " · " + (owner ? t("打开源工作会话", "Open source work session") : t("打开关联会话", "Open linked session"))} onPress={source} />}
   </>;
 }

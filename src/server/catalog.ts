@@ -34,7 +34,7 @@ export async function readDirectory(cli: OrcaCli): Promise<Directory> {
   try {
     agents = (await cli.read("agent installed", [], (result) => installed.parse(result), { ttlMs: 60_000 })).agents;
   } catch {
-    throw new Error("호스트의 실행기 목록을 확인하지 못했습니다.");
+    throw new Error("未能确认主机的提供商列表。");
   }
   const providers: Directory["providers"] = [];
   const catalog: CatalogModel[] = [];

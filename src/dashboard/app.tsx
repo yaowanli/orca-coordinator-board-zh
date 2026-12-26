@@ -122,14 +122,14 @@ function HostBoard() {
   function open(sessionId: string) {
     setActionError(null);
     void call(openSession, { sessionId }).then(result => {
-      if (!result.opened) setActionError(t("세션을 열지 못했습니다. 세션이 아직 있는지 확인해 주세요.", "Could not open the session. Check that it still exists."));
+      if (!result.opened) setActionError(t("无法打开会话。请检查它是否仍然存在。", "Could not open the session. Check that it still exists."));
     }).catch(e => setActionError(message(e)));
   }
 
   const icons = useMemo(() => projectIconSources(snapshot?.projects ?? []), [snapshot?.projects]);
   const session = editing ? snapshot?.sessions.find(row => row.id === editing) : undefined;
   return <WorkItemsContext.Provider value={work}><BotSessionsContext.Provider value={bots}><ProjectIconSources.Provider value={icons}><EditNote.Provider value={setEditing}>
-    <BoardView snapshot={snapshot} readiness={readiness} hostLabel={t("이 기기", "This device")} compact={compact}
+    <BoardView snapshot={snapshot} readiness={readiness} hostLabel={t("此设备", "This device")} compact={compact}
       error={actionError || error} loading={loading} updatedAt={updatedAt} changing={changing}
       onRefresh={() => void refresh("manual")} onProject={(projectId, enabled) => void updateScope({ kind: "project", projectId, enabled })}
       onCoordinator={sessionId => void updateScope({ kind: "coordinator", sessionId })} onOpen={open} />

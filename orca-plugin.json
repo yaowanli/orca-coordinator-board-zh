@@ -1,15 +1,14 @@
 {
   "manifestVersion": 2,
   "id": "coordinator-board",
-  "name": "Coordinator Board for Orca",
-  "version": "0.13.3",
-  "description": "Group agent sessions by project and answer the ones waiting for you, from a sidebar panel or a full-width dashboard tab.",
+  "name": "协调看板（中文版）",
+  "version": "0.13.3-zh.1",
+  "description": "按项目汇总 Orca 智能体会话，并在右侧栏或全屏看板中直接回复等待你处理的提问、权限请求和 PR（中文二开版）。",
   "author": {
-    "name": "hseunghwan",
-    "url": "https://github.com/hseunghwan"
+    "name": "yaowanli"
   },
-  "repository": "https://github.com/hseunghwan/orca-coordinator-board",
-  "homepage": "https://github.com/hseunghwan/orca-coordinator-board#readme",
+  "repository": "https://github.com/yaowanli/orca-coordinator-board-zh",
+  "homepage": "https://github.com/yaowanli/orca-coordinator-board-zh#readme",
   "license": "MIT",
   "icon": "assets/icon.png",
   "cover": {

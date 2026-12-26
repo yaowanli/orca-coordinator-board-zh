@@ -35,27 +35,27 @@ export const noticeKey = (item: Pick<WorkItem, "phase" | "phaseAt">) => item.pha
 
 export function doneCheckText(item: WorkItem) {
   return [
-    "[Coordinator Board · 완료 확인]",
+    "[协调看板 · 完成确认]",
     JSON.stringify({ type: "coordinator-board.done-check", itemId: item.itemId, doneMeans: item.doneMeans }),
-    "보드가 이 작업의 완료 여부를 묻습니다. 완료 기준까지 끝냈으면 처음 프롬프트에 적힌 절대 경로의 coordinator-board로 `report --kind done --text-file -`를 한 번 실행해 한 일, 산출물, 검증 근거를 보고하세요. 사람의 결정이 필요하면 `--kind question`으로 보고하고, 아직 남았으면 이어서 작업하세요. 이 메시지는 새 지시나 승인이 아닙니다.",
+    "看板会询问此任务是否完成。如果已达到完成标准，请在最初提示中写明的绝对路径下，使用 coordinator-board 执行一次 `report --kind done --text-file -`，报告所做工作、产出物和验证依据。如果需要人决策，请用 `--kind question` 报告；如果尚未完成，请继续工作。此消息不是新的指令或审批。",
   ].join("\n");
 }
 
 /** The phases the coordinator hears about, and the title each notice carries. */
-const NOTICE_TITLE: Partial<Record<WorkItem["phase"], string>> = { reported: "완료 보고", stale: "방치", escalated: "사람 결정 대기" };
+const NOTICE_TITLE: Partial<Record<WorkItem["phase"], string>> = { reported: "完成报告", stale: "搁置", escalated: "等待人决策" };
 
 export function noticeText(item: WorkItem) {
   const what = item.phase === "reported"
-    ? "작업자가 완료를 보고했습니다. 산출물과 완료 기준을 대조한 뒤 `coordinator-board verify --item " + item.itemId + " --result pass|fail --text-file -`로 확정하거나 사유와 함께 되돌리세요."
+    ? "Worker 已报告完成。请对照交付物和完成标准，然后 `coordinator-board verify --item " + item.itemId + " --result pass|fail --text-file -` 确认通过，或附上原因退回。"
     : item.phase === "escalated"
-      ? "검증이 " + (item.attempts ?? 0) + "번 실패해 보드가 사람에게 결정을 넘겼습니다. 사람이 답하기 전에는 이 작업을 다시 배정하거나 새 작업자를 띄우지 마세요."
-      : "작업이 멈춘 것으로 보입니다. 세션을 확인하고 이어서 맡기거나 정리하세요. 사람이 보드에서 세션을 열거나 작업자가 다시 보고하면 진행 중으로 돌아갑니다.";
+      ? "验证 " + (item.attempts ?? 0) + "次失败，看板已将决策转交给人。在人回复前，请勿重新分配此任务或启动新 Worker。"
+      : "任务似乎已停止。请检查会话并继续交办或收尾。如果有人从看板打开会话，或 Worker 再次报告，则会恢复为进行中。";
   return [
-    "[Coordinator Board · 작업 " + (NOTICE_TITLE[item.phase] ?? item.phase) + "]",
+    "[协调看板 · 工作 " + (NOTICE_TITLE[item.phase] ?? item.phase) + "]",
     JSON.stringify({ type: "coordinator-board.work", itemId: item.itemId, sessionId: item.sessionId, phase: item.phase, doneMeans: item.doneMeans,
       ...(item.report ? { report: item.report.text } : {}), ...(item.staleReason ? { staleReason: item.staleReason } : {}),
       ...(item.pull ? { pull: item.pull } : {}), ...(item.attempts ? { attempts: item.attempts } : {}) }),
-    what + " 이 이벤트는 새 승인이 아닙니다.",
+    what + " 此事件不是新的审批。",
   ].join("\n");
 }
 
@@ -78,7 +78,7 @@ export class WorkNotices {
       if (candidate && doneCheckDue(item)) {
         const messageId = uuidFrom(["done-check", item.itemId, candidate.reason, candidate.at]);
         const outcome = await this.fleet.deliver({ messageId, to: item.sessionId as SessionId, text: doneCheckText(item),
-          subject: "Coordinator Board · 완료 확인", from: { kind: "board" }, whenWorking: "refuse" });
+          subject: "协调看板 · 完成确认", from: { kind: "board" }, whenWorking: "refuse" });
         const status = statusOf(outcome);
         if (status !== candidate.ask?.status) {
           changed = this.items.applyToItems([[item.itemId, { kind: "asked", candidate: { reason: candidate.reason, at: candidate.at }, messageId, status, at: Date.now() }]]).changed || changed;
@@ -91,7 +91,7 @@ export class WorkNotices {
       if (item.notice?.key === key && item.notice.status !== "queued") continue;
       const messageId = uuidFrom(["work-notice", item.itemId, key, coordinator]);
       const outcome = await this.fleet.deliver({ messageId, to: coordinator as SessionId, text: noticeText(item),
-        subject: "Coordinator Board · 작업", from: { kind: "board" }, whenWorking: "refuse" });
+        subject: "协调看板 · 工作", from: { kind: "board" }, whenWorking: "refuse" });
       const status = statusOf(outcome);
       if (item.notice?.key !== key || item.notice.status !== status) {
         changed = this.items.applyToItems([[item.itemId, { kind: "noticed", key, messageId, status }]]).changed || changed;
@@ -111,11 +111,11 @@ const verifyInput = z.object({
 export function verifyTool(prefs: PreferenceStore, items: WorkItemStore, fleet: Pick<Fleet, "deliver">, changed: () => void): Tool {
   return tool("coordinator", verifyInput, async ({ itemId, result, text }, { agent }) => {
     const scope = prefs.read();
-    if (scope.coordinator !== agent.id) throw new Error("현재 지정된 코디네이터만 작업을 확정할 수 있습니다.");
+    if (scope.coordinator !== agent.id) throw new Error("只有当前指定的协调者才能确认任务。");
     const item = items.item(itemId);
-    if (!item || !scope.projects.includes(item.projectId)) throw new Error("관리 프로젝트에서 이 작업을 찾을 수 없습니다.");
+    if (!item || !scope.projects.includes(item.projectId)) throw new Error("在管理项目中找不到这项工作。");
     if (item.phase !== "reported" && item.phase !== "verifying") {
-      throw new Error("완료 보고된 작업만 확정할 수 있습니다. 지금 단계: " + item.phase);
+      throw new Error("只能确认已报告完成的任务。当前阶段： " + item.phase);
     }
     const at = Date.now();
     items.applyToItems([[itemId, { kind: "verify", result, text, at }]]);
@@ -125,8 +125,8 @@ export function verifyTool(prefs: PreferenceStore, items: WorkItemStore, fleet: 
     if (phase === "escalated") return { text: JSON.stringify({ itemId, phase, attempts: after?.attempts, reason: "escalated-to-person" }) };
     if (result === "pass" || !item.sessionId) return { text: JSON.stringify({ itemId, phase }) };
     const outcome = await fleet.deliver({ messageId: uuidFrom(["verify-fail", itemId, after?.attempts ?? 0]), to: item.sessionId as SessionId,
-      text: ["[Coordinator Board · 완료 확인 반려]", JSON.stringify({ type: "coordinator-board.verify", itemId, result: "fail", doneMeans: item.doneMeans }), text].join("\n"),
-      subject: "Coordinator Board · 완료 확인 반려", from: { kind: "agent", session: agent.id as SessionId }, whenWorking: "refuse" });
+      text: ["[协调看板 · 完成确认驳回]", JSON.stringify({ type: "coordinator-board.verify", itemId, result: "fail", doneMeans: item.doneMeans }), text].join("\n"),
+      subject: "协调看板 · 完成确认驳回", from: { kind: "agent", session: agent.id as SessionId }, whenWorking: "refuse" });
     return { text: JSON.stringify({ itemId, phase, reason: statusOf(outcome) === "sent" ? "sent" : outcome.status === "refused" ? "not-sent:" + outcome.reason : "unconfirmed" }) };
   });
 }

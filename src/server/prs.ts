@@ -153,9 +153,9 @@ export class ProjectPullRequests {
     server.handle(confirmPullRequestAction,(input,{paseo})=>actions.confirm(input,()=>this.mergeScope(paseo,input)));
     server.handle(setProjectRepository,async input=>{
       this.store.change(s=>{
-        if (!s.projects.includes(input.projectId)) throw Error("관리할 프로젝트를 먼저 선택하세요.");
+        if (!s.projects.includes(input.projectId)) throw Error("请先选择要管理的项目。");
         const current=mapping(s,input.projectId);
-        if (current.mode!==input.expectedMode || (current.mode==="manual" && current.repo!==input.expectedRepo)) throw Error("저장소 연결이 변경되었습니다. 새로 고쳐 주세요.");
+        if (current.mode!==input.expectedMode || (current.mode==="manual" && current.repo!==input.expectedRepo)) throw Error("仓库连接已变更。请刷新。");
         if (input.mode==="manual" && input.repo) s.projectRepositories[input.projectId]={mode:"manual",repo:input.repo};
         if (input.mode==="off") s.projectRepositories[input.projectId]={mode:"off"};
         if (input.mode==="auto") delete s.projectRepositories[input.projectId];

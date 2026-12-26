@@ -75,7 +75,7 @@ export const saveNote = defineRpc({
     expectedRevision: revision,
     evidenceId: z.string().max(64).optional(),
   }).refine(input => input.kind === "clear" || input.text.length > 0, {
-    message: "질문, 확인할 일 또는 완료 근거를 입력해 주세요.",
+    message: "请输入问题、需要确认的事项或完成依据。",
   }),
   output: z.object({ ok: z.boolean(), conflict: z.boolean() }),
 });

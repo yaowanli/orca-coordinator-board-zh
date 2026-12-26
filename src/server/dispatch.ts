@@ -124,7 +124,7 @@ export function managedWorkspaces(world: World, projects: readonly string[]): Wo
     .map(w => ({ id: w.id, projectId: w.projectId, title: w.title.trim() || w.branch || w.path }));
 }
 
-const uncertain = "이전 작업자 실행 결과를 확인하지 못했습니다. 두 개가 뜨지 않게 같은 요청으로는 다시 띄우지 않습니다. 워크스페이스의 터미널을 확인한 뒤 필요하면 새 requestKey로 배정하세요.";
+const uncertain = "未能确认先前 Worker 的执行结果。为避免出现两个，同一请求不会再次启动。请检查工作区的终端，如有需要，请用新的 requestKey 分配。";
 
 /** bin: the plugin's bin folder, named in the worker's prompt for its report command. */
 /** items: the work item each assign opens (./work-items.ts), linked to the worker once it reports. */
@@ -132,10 +132,10 @@ export type DispatchDeps = { fleet: Pick<Fleet, "view" | "cli" | "invalidate">; 
 
 /** What the board adds under the coordinator's prompt: a board worker reports on its own card (Paseo's report_to_board). */
 export const workerNote = (bin: string, doneMeans?: string | null) =>
-  (doneMeans ? "완료 기준: " + doneMeans + "\n" : "") +
-  "보드에 결정할 일이나 확인할 결과를 보고할 때는 절대 경로로 `" + cliCommand(bin) + " report --kind question --text-file -`(확인할 결과는 `--kind review`)를 실행하고 글은 표준 입력으로 넘기세요. " +
-  "맡은 일을 완료 기준까지 끝냈으면 마지막에 `--kind done`으로 한 번 보고하세요. 글에는 한 일, 산출물(PR, 파일), 검증 근거를 적습니다. " +
-  "PR 병합, 기본 브랜치에 push, 배포·게시, 비용이 드는 일, 권한 승인은 사람이 정합니다. 직접 하지 말고 `--kind question`으로 보고한 뒤 답을 기다리세요. " + CLI_PATH_NOTE;
+  (doneMeans ? "完成标准： " + doneMeans + "\n" : "") +
+  "向看板报告待决策事项或待确认结果时，请使用绝对路径 `" + cliCommand(bin) + " 执行 report --kind question --text-file -`（待确认的结果用 `--kind review`），文本通过标准输入传入。 " +
+  "如果负责的工作已达到完成标准，请在最后用 `--kind done` 报告一次。内容中写明所做工作、产出物（PR、文件）和验证依据。 " +
+  "PR 合并、向默认分支 push、部署与发布、产生费用的事项以及权限审批由人决定。不要直接处理，请通过 `--kind question` 上报并等待答复。 " + CLI_PATH_NOTE;
 
 /** assign's job: Paseo's dispatch input and what done means for the work, kept on the board's work item. Required, as Orca's orchestration requires it of every dispatch. */
 export const assignJobSchema = dispatchInputSchema.extend({ doneMeans: z.string().trim().min(1).max(2000) });
@@ -148,8 +148,8 @@ export async function dispatchWorker(deps: DispatchDeps, caller: OrcaCli | null 
 async function dispatchOnce(deps: DispatchDeps, caller: OrcaCli | null | undefined, input: DispatchInput, getScope: () => DispatchScope, doneMeans: string | null) {
   const scopeForProject = () => {
     const state = getScope();
-    if (typeof state.coordinator !== "string" || !state.coordinator) throw new Error("현재 기기의 코디네이터를 먼저 지정해 주세요.");
-    if (!state.projects.includes(input.projectId)) throw new Error("이 호스트에서 관리할 프로젝트를 먼저 선택해 주세요.");
+    if (typeof state.coordinator !== "string" || !state.coordinator) throw new Error("请先指定当前设备的协调者。");
+    if (!state.projects.includes(input.projectId)) throw new Error("请先选择要在此主机上管理的项目。");
     return { workerModeOverrides: state.workerModeOverrides ?? {}, coordinator: state.coordinator, routing: state.routing, excluded: state.excludedProviders, usageRouting: state.usageRouting !== false };
   };
   const initial = scopeForProject();
@@ -160,7 +160,7 @@ async function dispatchOnce(deps: DispatchDeps, caller: OrcaCli | null | undefin
   const world = await deps.fleet.view({ maxAgeMs: 0 });
   const target = world.workspaces.get(input.workspaceId as WorktreeId);
   if (!usable(target) || target.projectId !== input.projectId) {
-    throw new Error("선택한 프로젝트에서 작업 가능한 워크스페이스를 다시 골라 주세요.");
+    throw new Error("请从所选项目中重新选择可用的工作区。");
   }
   const receipt = deps.journal.read().launches[input.requestKey];
   let parent: string;
@@ -169,7 +169,7 @@ async function dispatchOnce(deps: DispatchDeps, caller: OrcaCli | null | undefin
   if (receipt) {
     scopeForProject();
     if (receipt.workspaceId !== target.id || receipt.fingerprint !== fingerprint) {
-      throw new Error("이미 다른 작업에 사용한 요청입니다. 새 작업으로 시작해 주세요.");
+      throw new Error("此请求已用于其他任务。请作为新任务开始。");
     }
     parent = receipt.parent;
     modeId = receipt.modeId ?? undefined;
@@ -179,21 +179,21 @@ async function dispatchOnce(deps: DispatchDeps, caller: OrcaCli | null | undefin
     modeId = effectiveWorkerMode(provider, initial.workerModeOverrides);
     const [directory, usage] = await Promise.all([readDirectory(deps.fleet.cli), checkUsage ? readAccountUsage(deps.fleet.cli) : []]);
     if (modeId && !directory.providers.find(p => p.id === provider)?.workerModes?.some(mode => mode.id === modeId))
-      throw new Error(`${provider} 작업 권한 모드 '${modeId}'를 확인할 수 없습니다. 설정에서 사용할 수 있는 작업 권한을 선택하세요.`);
+      throw new Error(`${provider} 无法确认工作权限模式 '${modeId}'。请在设置中选择可用的工作权限。`);
     const state = scopeForProject();
     if (modeId !== effectiveWorkerMode(provider, state.workerModeOverrides))
-      throw new Error("작업 권한 설정이 바뀌었습니다. 미리보기를 다시 확인해 주세요.");
+      throw new Error("任务权限设置已变更。请重新确认预览。");
     if (checkUsage !== (state.usageRouting && !state.routing[input.grade])) {
-      throw new Error("배정 설정이 바뀌었습니다. 미리보기를 다시 확인해 주세요.");
+      throw new Error("分配设置已变更。请重新查看预览。");
     }
     const selected = resolveRoute(input.grade, state.routing, includedCatalog(directory.catalog, state.excluded), input.needsHooks, state.usageRouting ? usage : []);
     if (!selected || !sameRoute(route, selected)) {
-      throw new Error("현재 배정 결과가 미리보기와 다릅니다. 호스트와 모델을 다시 확인해 주세요.");
+      throw new Error("当前分配结果与预览不一致。请重新检查主机和模型。");
     }
     parent = state.coordinator;
   }
   if (input.expectedModeId !== undefined && input.expectedModeId !== modeId)
-    throw new Error("작업 권한이 배정 미리보기와 다릅니다. 호스트 설정을 다시 확인해 주세요.");
+    throw new Error("任务权限与分配预览不一致。请重新检查主机设置。");
   const result = (sessionId: string | null, handle: string | null) => ({ sessionId, route, ...(modeId && { modeId }), ...(handle && { terminal: handle }) });
 
   // The work item exists whenever its launch might: create keeps the first, so a stop between the journal and the
@@ -204,13 +204,13 @@ async function dispatchOnce(deps: DispatchDeps, caller: OrcaCli | null | undefin
   if (launch) ensureItem();
   if (launch?.state === "launching" && !launch.operationId) throw new Error(uncertain);
   if (launch?.state !== "started") {
-    if (!caller) throw new Error("작업자 배정은 코디네이터 터미널의 coordinator-board 명령으로만 할 수 있습니다.");
+    if (!caller) throw new Error("只能在协调者终端中使用 coordinator-board 命令分配 Worker。");
     if (!launch) {
       launch = { requestKey: input.requestKey, launchId: randomUUID(), fingerprint, projectId: input.projectId, workspaceId: target.id,
         grade: input.grade, title: input.title, parent, modeId: modeId ?? null, route, state: "launching", handle: null, operationId: null, sessionId: null, at: Date.now() };
       const fresh = launch;
       deps.journal.change(j => {
-        if (j.launches[input.requestKey]) throw new Error("같은 요청을 이미 실행하고 있습니다. 결과를 확인한 뒤 다시 실행하세요.");
+        if (j.launches[input.requestKey]) throw new Error("相同的请求正在执行中。请确认结果后再执行。");
         j.launches[input.requestKey] = fresh;
       });
     }
@@ -223,7 +223,7 @@ async function dispatchOnce(deps: DispatchDeps, caller: OrcaCli | null | undefin
       deps.journal.change(j => { delete j.launches[input.requestKey]; });
       // Nothing started, so nothing is tracked: the requestKey may start fresh, and no orphan item stays running.
       deps.items?.discard(input.requestKey);
-      throw new Error("Orca가 작업자 실행을 거절했습니다: " + outcome.message);
+      throw new Error("Orca 拒绝了工作者执行： " + outcome.message);
     }
     if (outcome.kind === "unknown") {
       const operationId = outcome.operationId ?? launch.operationId;
@@ -253,7 +253,7 @@ async function dispatchOnce(deps: DispatchDeps, caller: OrcaCli | null | undefin
 export function dispatchCommands(store: PreferenceStore, deps: DispatchDeps): { plan: Tool; assign: Tool } {
   function ownerScope(caller: string) {
     const scope = store.read();
-    if (scope.coordinator !== caller) throw new Error("현재 지정된 코디네이터만 작업을 배정할 수 있습니다.");
+    if (scope.coordinator !== caller) throw new Error("只有当前指定的协调者才能分配任务。");
     return scope;
   }
   const plan = tool("coordinator", z.strictObject({ needsHooks: z.boolean().optional() }), async ({ needsHooks }, { paseo, agent }) => {

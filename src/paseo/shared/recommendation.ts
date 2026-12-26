@@ -8,7 +8,7 @@ export const requestRecommendation = defineRpc({
     projectId: true, sessionId: true, version: true, requestKey: true,
   }).extend({
     coordinator: z.string().min(1).max(256),
-    language: z.enum(["ko", "en"]),
+    language: z.enum(["zh", "en"]),
   }),
   output: sendDecision.output,
 });

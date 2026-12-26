@@ -92,14 +92,14 @@ export function readBoardHeader(body: string): { from: string; body: string } | 
   return typeof from === 'string' && from ? { from, body: newline < 0 ? '' : body.slice(newline + 1) } : null
 }
 
-const PHOTO_LINE = /^\[사진 \d+\] \S/
+const PHOTO_LINE = /^\[(?:图片|사진) \d+\] \S/
 
 /**
  * Orca cannot attach an image to a message, so a board message names each image file on its own line
  * right after the marker, where a cut transcript entry still keeps them, and a blank line ends them.
  */
 export function photoLines(paths: readonly string[]): string {
-  return paths.map((path, i) => `[사진 ${i + 1}] ${path}`).join('\n')
+  return paths.map((path, i) => `[图片 ${i + 1}] ${path}`).join('\n')
 }
 
 /** The board message a transcript user entry carries, if it starts with a marker. The body leaves out the photo lines. */

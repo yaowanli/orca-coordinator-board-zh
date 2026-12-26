@@ -15,7 +15,7 @@ export function DecisionReplyInput({ send, value, onChangeText, accessibilityLab
   const [expanded, setExpanded] = useState(false);
   const long = isLongReply(value);
   const showFull = long && expanded && !reviewRequired;
-  const toggleLabel = showFull ? t("입력창 접기", "Collapse editor") : t("답장 전문 보기", "View full reply");
+  const toggleLabel = showFull ? t("收起编辑器", "Collapse editor") : t("查看完整回复", "View full reply");
   return <div style={{ ...column, gap: 4 }}>
     <SendTextInput send={send} value={value} onChange={event => onChangeText(event.target.value)} disabled={disabled} maxLength={maxLength}
       aria-label={accessibilityLabel} placeholder={placeholder} onFocus={onFocus} onBlur={onBlur}

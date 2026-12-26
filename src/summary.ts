@@ -7,13 +7,13 @@ export type StatusItem = { text: string; tone: StatusTone; tooltip: string }
 
 /** The status bar item: Paseo's decision count (src/paseo/shared/decision-count.ts); null before projects are chosen. */
 export function statusItem(t: T, count: number | null, failed = false): StatusItem {
-  const open = t(' · 눌러서 대시보드 열기', ' · Click to open the dashboard')
-  if (failed) return { text: t('보드', 'Board'), tone: 'warning', tooltip: t('코디네이터 보드: Orca 세션을 읽지 못했습니다', 'Coordinator Board: could not read Orca sessions') + open }
-  if (count === null) return { text: t('보드', 'Board'), tone: 'neutral', tooltip: t('코디네이터 보드: 눌러서 프로젝트를 고르세요', 'Coordinator Board: click to choose projects') }
+  const open = t(' · 点击打开看板', ' · Click to open the dashboard')
+  if (failed) return { text: t('看板', 'Board'), tone: 'warning', tooltip: t('协调看板：无法读取 Orca 会话', 'Coordinator Board: could not read Orca sessions') + open }
+  if (count === null) return { text: t('看板', 'Board'), tone: 'neutral', tooltip: t('协调看板：点击选择项目', 'Coordinator Board: click to choose projects') }
   return {
-    text: count ? t(`내 결정 ${count}`, `${count} to decide`) : t('결정 없음', 'Nothing to decide'),
+    text: count ? t(`我的决定 ${count}`, `${count} to decide`) : t('暂无待决策', 'Nothing to decide'),
     tone: count ? 'accent' : 'neutral',
-    tooltip: t('코디네이터 보드', 'Coordinator Board') + open
+    tooltip: t('协调看板', 'Coordinator Board') + open
   }
 }
 

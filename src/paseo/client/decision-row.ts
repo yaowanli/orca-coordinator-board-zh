@@ -30,8 +30,8 @@ export function decisionRowSummary(row: RankedDecision, t: Translate): DecisionR
 }
 
 export function decisionGroupLabel(group: DecisionGroup, t: Translate) {
-  if (group === "now") return t("지금 처리", "Act now");
-  if (group === "waiting") return t("답을 기다리는 중", "Waiting on you");
-  if (group === "merge") return t("병합 확인", "Ready to merge");
-  return t("예정", "Later");
+  if (group === "now") return t("立即处理", "Act now");
+  if (group === "waiting") return t("等你回复", "Waiting on you");
+  if (group === "merge") return t("可合并", "Ready to merge");
+  return t("计划", "Later");
 }

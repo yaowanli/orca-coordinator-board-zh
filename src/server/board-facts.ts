@@ -22,14 +22,14 @@ const stale = "The coordinator, project scope, evidence or digest authorization 
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const id = z.string().min(1).max(256);
 const queries: Record<BoardFact["kind"], RegExp> = {
-  report: /^(?:(?:단순 )?(?:상태|진행 상황) (?:공유|보고)입니다[.。] (?:현재 )?(?:요청할 결정|결정하실 일|요청 사항)(?:은|이) 없습니다[.。]?|(?:status update|for information) only[.] no (?:action|decision) (?:is )?(?:requested|required|needed)[.]?)$/i,
-  managed: /^(?:(?:이|현재) 세션(?:이|은) (?:보드의? ?)?관리 (?:프로젝트|대상)(?:에|으로) (?:연결|포함|등록)(?:되어? ?있(?:나요|습니까)|되었나요|됐나요|되어? ?있는지 확인해 주세요)|is this session (?:included in|linked to|managed by) (?:a managed project|the coordinator board))\s*[?.？。]?$/i,
-  project: /^(?:이 (?:작업|세션)은 (?:어느|어떤) 프로젝트 소속(?:인가요|인가)|(?:이|현재) 세션의 (?:관리 |원래 |담당 |소속 )?프로젝트(?:가|는)? (?:무엇인가요|어디인가요|어디입니까|어디예요)|(?:이|현재) 세션(?:이|은) (?:어느|어떤) 프로젝트에 (?:속해 있나요|연결되어 있나요)|which project (?:manages this session|does this session belong to|is this session assigned to))\s*[?？]?$/i,
-  status: /^(?:(?:이|현재) 세션의 (?:현재 |실행 )?상태(?:가|는)? (?:무엇인가요|어떤가요|어떻게 되나요)|what is (?:this session['’]s (?:current )?status|the (?:current )?status of this session))\s*[?？]?$/i,
+  report: /^(?:(?:简单)?(?:状态|进度)(?:更新|同步|报告)[。.]?\s*(?:目前)?(?:没有|无|暂无)(?:需要)?(?:你|您)?(?:决定|决策|确认)(?:的)?(?:事项|问题)|(?:状态更新|仅供参考)[。.]?(?:无需|不需要)(?:决策|行动|处理)|(?:status update|for information) only[.] no (?:action|decision) (?:is )?(?:requested|required|needed)[.]?)$/i,
+  managed: /^(?:(?:这个|此|当前)?会话(?:是否)?(?:已)?(?:被)?(?:包含|连接|纳入|归属)(?:在)?(?:协调看板)?(?:的)?(?:管理)?(?:项目|范围)(?:中)?\s*[?？。]?|(?:这个|此)会话是否由协调看板管理|is this session (?:included in|linked to|managed by) (?:a managed project|the coordinator board))\s*[?？。]?$/i,
+  project: /^(?:(?:这个|此)?(?:任务|会话)(?:属于|是)(?:哪个|哪一个)项目(?:的)?|(?:这个|此)?会话(?:的)?(?:管理|原始|原|所属)?项目(?:是|为)(?:什么|哪个)|(?:这个|此)?会话(?:属于|在)(?:哪个|哪一个)项目(?:里|中)?|which project (?:manages this session|does this session belong to|is this session assigned to))\s*[?？]?$/i,
+  status: /^(?:(?:这个|此)?会话(?:的)?(?:当前)?状态(?:是)?(?:什么|如何|怎样)|(?:当前|现在)?会话状态(?:是)?(?:什么|如何)|what is (?:this session['’]s (?:current )?status|the (?:current )?status of this session))\s*[?？]?$/i,
 };
 export function verifiedBoardFact(row: SessionRow, evidence: Evidence, scope: Preferences, note?: Note) {
   if (evidence.lastInputIds?.some(id => scope.clarifications?.[id])) return null;
-  if (evidence.laterInput || row.status !== "idle" || row.nativePending || row.detail.includes("오류") || row.id === scope.coordinator ||
+  if (evidence.laterInput || row.status !== "idle" || row.nativePending || (row.detail.includes("错误") || row.detail.includes("오류")) || row.id === scope.coordinator ||
       !isCurrentMembership(row, scope) || (note && note.kind !== "clear")) return null;
   const last = evidence.turns.at(-1);
   if (!last || last.role !== "assistant" || last.truncated || last.text.length > 180 || /[\r\n]/.test(last.text)) return null;
@@ -50,11 +50,11 @@ export function verifiedBoardFact(row: SessionRow, evidence: Evidence, scope: Pr
       sourceProjectId === "unassigned") return null;
   const en = /^[a-z]/i.test(text);
   const answers = {
-    report: en ? "The session reported status without requesting a decision." : "세션이 사람의 결정을 요청하지 않고 진행 상황을 보고했습니다.",
-    status: en ? "Observed Orca session status: idle." : "Orca에서 관측한 세션 상태는 대기 중입니다.",
-    managed: en ? `Included in managed project ${row.projectId}.` : `보드의 관리 프로젝트 ${row.projectId}에 포함되어 있습니다.`,
+    report: en ? "The session reported status without requesting a decision." : "该会话报告了状态，没有请求做出决策。",
+    status: en ? "Observed Orca session status: idle." : "观测到的 Orca 会话状态：空闲。",
+    managed: en ? `Included in managed project ${row.projectId}.` : `已包含在管理项目 ${row.projectId} 中。`,
     project: en ? `Managed project: ${row.projectId}. Original Orca project: ${sourceProjectId}.` :
-      `보드의 관리 프로젝트는 ${row.projectId}, Orca의 원래 프로젝트는 ${sourceProjectId}입니다.`,
+      `管理项目为 ${row.projectId}，Orca 原项目为 ${sourceProjectId}。`,
   };
   const sources = {
     report: "Orca agent read + runtime status",

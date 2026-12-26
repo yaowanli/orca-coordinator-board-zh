@@ -23,9 +23,9 @@ import { photoFiles } from "./photo-files";
 type Sdk = PluginHandlerContext["paseo"];
 type Receipt = { ok: true; recipientId: string; messageId: string };
 type Sending = Pick<Fleet, "deliver" | "reconcile">;
-const changed = "결정 카드 또는 수신자가 바뀌었습니다. 보드를 새로 고쳐 주세요.";
-const blocked = "이 세션의 현재 상태에서는 보낼 수 없습니다. 원래 세션에서 권한 요청과 작업 상태를 확인하세요.";
-const uncertain = "전송 결과를 확인하지 못했습니다. 같은 요청을 다시 확인하거나 수신 세션을 열어 주세요.";
+const changed = "决策卡片或接收者已发生变化。请刷新看板。";
+const blocked = "在此会话的当前状态下无法发送。请在原会话中确认权限请求和工作状态。";
+const uncertain = "未能确认发送结果。请重新确认同一请求，或打开接收会话。";
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 
 /**
@@ -43,13 +43,13 @@ export function decorateDecision(row: SessionRow, note: Note | undefined, prefs:
   } else if (escalation && row.status === "idle" && row.evidenceId) {
     content = { source: "coordinator", question: escalation };
     row.lane = "human";
-    row.detail = "보드 · 검증이 반복해서 실패해 사람 결정이 필요합니다";
+    row.detail = "看板 · 验证反复失败，需要由人决策";
   } else if (row.status === "idle" && row.evidenceId && !dismissed && row.lane === "human") {
     const judgment = prefs.judgments[row.id];
     const structured = judgment?.kind === "question" && judgment.evidenceId === row.evidenceId && judgment.projectId === row.projectId;
     content = structured
       ? { ...judgment.content, source: "coordinator", question: judgment.content?.question || judgment.text }
-      : { source: "conversation", question: row.detail.replace(/^세션의 확인 요청 · /, "") };
+      : { source: "conversation", question: row.detail.replace(/^(?:会话的确认请求|세션의 확인 요청) · /, "") };
   } else if (noteQuestion && !answeredNote && row.status === "idle" && row.evidenceId) {
     content = { source: note.origin === "agent" ? "agent-note" : "person-note", question: note.text };
   } else {
@@ -60,7 +60,7 @@ export function decorateDecision(row: SessionRow, note: Note | undefined, prefs:
   if (content.source !== "permission" && answer?.version === version) {
     row.decisionAnswered = true;
     row.lane = "review";
-    row.detail = "답장을 보냈습니다. 담당 세션의 결과를 기다립니다.";
+    row.detail = "已发送回复。正在等待负责会话的结果。";
   } else {
     row.decision = { ...content, version };
     if (content.source === "conversation" && evidence) {
@@ -104,9 +104,9 @@ export class DecisionSender {
     const running = this.active.get(messageId);
     if (running) {
       if (running.fingerprint === fingerprint) return running.result;
-      return Promise.reject(Error("같은 전송 키로 다른 답을 보낼 수 없습니다."));
+      return Promise.reject(Error("不能使用相同的发送键发送不同的答复。"));
     }
-    if (this.sendingCards.has(input.sessionId)) return Promise.reject(Error("이 카드의 이전 전송을 확인하고 있습니다."));
+    if (this.sendingCards.has(input.sessionId)) return Promise.reject(Error("正在确认此卡片先前的发送。"));
     this.sendingCards.add(input.sessionId);
     const result = this.deliver(paseo, input, messageId, fingerprint).finally(() => {
       this.active.delete(messageId);
@@ -128,7 +128,7 @@ export class DecisionSender {
         (saved.fingerprint === fingerprint || saved.status === "pending"));
       if (previous) {
         [messageId, earlier] = previous;
-        if (earlier.fingerprint !== fingerprint) throw Error("이 카드의 이전 전송 결과를 수신 세션에서 먼저 확인해 주세요.");
+        if (earlier.fingerprint !== fingerprint) throw Error("请先在接收会话中确认此卡片先前的发送结果。");
       }
     }
     messageId = earlier?.messageId ?? messageId;
@@ -144,7 +144,7 @@ export class DecisionSender {
       (isManagedCoordinator(scope, input.recipientId) ? rows.find(r => r.id === input.recipientId) : undefined);
     if (!row || !destination) throw Error(changed);
     if (earlier) {
-      if (earlier.fingerprint !== fingerprint) throw Error("같은 전송 키로 다른 답을 보낼 수 없습니다.");
+      if (earlier.fingerprint !== fingerprint) throw Error("不能使用相同的发送键发送不同的答复。");
       if (earlier.status === "sent") {
         if (requestId !== messageId && !scope.decisionReceipts[requestId]) {
           this.store.change(current => { current.decisionReceipts[requestId] = { ...current.decisionReceipts[messageId], messageId }; });
@@ -160,7 +160,7 @@ export class DecisionSender {
         this.finish(input, messageId, requestId);
         return receipt;
       }
-      if (outcome) throw Error("이전 전송 결과를 확인하지 못했습니다. 수신 세션에서 확인해 주세요.");
+      if (outcome) throw Error("未能确认先前的发送结果。请在接收会话中确认。");
       // Never attempted, so nothing went out: the pending receipt is dropped and the card is sent as new.
       const stale = messageId;
       this.store.change(current => { delete current.decisionReceipts[stale]; });

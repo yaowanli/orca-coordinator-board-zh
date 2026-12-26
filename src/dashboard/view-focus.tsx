@@ -69,7 +69,7 @@ export function FocusView(props: BoardLayoutProps) {
   const processed = entries.filter(isProcessed);
   const projectLine = (entry: DecisionEntry) => [...new Set(entry.summary?.projectIds.map(projects.name) ?? [])].join(", ");
   const projectIcons = (entry: DecisionEntry) => entry.summary?.projectIds.filter(id => id !== null).map(projects.name) ?? [];
-  const approve = t("세션에서 승인", "Approve in session");
+  const approve = t("在会话中批准", "Approve in session");
   const emptyNotice = focusNeedsEmptyNotice({ queue, total: props.total, filtered: props.filtered, filteredTotal: props.filteredTotal, incomplete: props.incomplete });
 
   return <div ref={box} style={{ ...column, flex: 1, minHeight: 0 }}>
@@ -79,7 +79,7 @@ export function FocusView(props: BoardLayoutProps) {
           <div style={{ ...column, gap: space[2] }}>
             <div style={{ ...row, alignItems: "flex-start", gap: space[2] }}>
               <div style={{ flex: "1 1 200px", minWidth: 0 }}>{slots.filters}</div>
-              <Button variant="secondary" size="sm" label={t("코디네이터에 요청", "Ask the coordinator")} expanded={operationsOpen}
+              <Button variant="secondary" size="sm" label={t("询问协调者", "Ask the coordinator")} expanded={operationsOpen}
                 onPress={() => setOperationsOpen(open => !open)} />
             </div>
             {operationsOpen && slots.operations}
@@ -89,14 +89,14 @@ export function FocusView(props: BoardLayoutProps) {
               </div>
               <span aria-live="polite" className="muted sm" style={{ whiteSpace: "nowrap" }}>
                 {progress.position === null
-                  ? t(`처리 ${progress.processed}건`, `${progress.processed} done`)
-                  : t(`${progress.position} / ${progress.total} · 처리 ${progress.processed}건`, `${progress.position} of ${progress.total} · ${progress.processed} done`)}
+                  ? t(`已处理 ${progress.processed}条`, `${progress.processed} done`)
+                  : t(`${progress.position} / ${progress.total} · 已处理 ${progress.processed}条`, `${progress.position} of ${progress.total} · ${progress.processed} done`)}
               </span>
             </div>}
           </div>
 
           {slots.notices}
-          {emptyNotice && <p className="muted">{t("지금 결정할 일이 없습니다.", "No decisions are waiting for you.")}</p>}
+          {emptyNotice && <p className="muted">{t("当前没有等待你处理的决策。", "No decisions are waiting for you.")}</p>}
 
           <div className={currentEntry ? "surface" : undefined}
             style={currentEntry ? { ...column, gap: space[4], padding: narrow ? space[3] : space[6], borderRadius: "var(--r-xl)" } : undefined}>
@@ -112,14 +112,14 @@ export function FocusView(props: BoardLayoutProps) {
 
           {currentEntry && <div style={{ ...column, gap: space[2] }}>
             <div style={{ ...row, gap: space[2] }}>
-              <Button variant="ghost" size="sm" label={t("이전", "Previous")} disabled={index <= 0} onPress={() => act("previous")} />
-              <Button variant="ghost" size="sm" label={t("나중에", "Later")} disabled={queue.length < 2} onPress={() => act("defer")} />
-              {!narrow && <span className="muted sm">{t("J 다음 · K 이전 · S 나중에", "J next · K previous · S later")}</span>}
+              <Button variant="ghost" size="sm" label={t("上一个", "Previous")} disabled={index <= 0} onPress={() => act("previous")} />
+              <Button variant="ghost" size="sm" label={t("稍后", "Later")} disabled={queue.length < 2} onPress={() => act("defer")} />
+              {!narrow && <span className="muted sm">{t("J 下一个 · K 上一个 · S 稍后", "J next · K previous · S later")}</span>}
               <div style={{ flex: 1 }} />
-              <Button variant="ghost" label={t("다음", "Next")} disabled={index < 0 || index >= queue.length - 1} onPress={() => act("next")} />
+              <Button variant="ghost" label={t("下一个", "Next")} disabled={index < 0 || index >= queue.length - 1} onPress={() => act("next")} />
             </div>
             {nextEntry?.summary && <div style={{ ...column, gap: space[1] }}>
-              <SectionLabel>{t("다음 차례", "Up next")}</SectionLabel>
+              <SectionLabel>{t("接下来", "Up next")}</SectionLabel>
               <div style={{ ...row, flexWrap: "nowrap", gap: space[2] }}>
                 <StatusDot tone={nextEntry.summary.tone} />
                 <span className="muted sm ellipsis">
@@ -130,7 +130,7 @@ export function FocusView(props: BoardLayoutProps) {
           </div>}
 
           {processed.length > 0 && <div style={{ ...column, gap: space[1] }}>
-            <SectionLabel count={processed.length}>{t("처리한 결정", "Handled decisions")}</SectionLabel>
+            <SectionLabel count={processed.length}>{t("已处理的决策", "Handled decisions")}</SectionLabel>
             {processed.flatMap(entry => entry.receipts.map(renderReceipt))}
           </div>}
 
@@ -159,11 +159,11 @@ function ActivityStrip({ props, pad, open, onToggle, t }: { props: BoardLayoutPr
   const activity = focusActivity(projects.list, [], projects.name);
   return <div style={{ ...row, flexWrap: "nowrap", gap: space[3], padding: `${space[2]}px ${pad}px`, borderTop: "1px solid var(--border)", background: "var(--bg)" }}>
     <div style={{ ...row, flex: 1, minWidth: 0, columnGap: space[4], rowGap: space[1] }}>
-      <SectionLabel count={activity.running}>{t("진행 중", "Running")}</SectionLabel>
+      <SectionLabel count={activity.running}>{t("进行中", "Running")}</SectionLabel>
       {activity.projects.map(project => {
         const { marks, extra } = runningMarks(project.running);
-        return <span key={project.id} role="group" aria-label={[project.name, t(`진행 중 ${project.running}`, `${project.running} running`),
-          project.attention ? t("확인 대기 또는 오류", "Needs review or failed") : ""].filter(Boolean).join(" · ")}
+        return <span key={project.id} role="group" aria-label={[project.name, t(`进行中 ${project.running}`, `${project.running} running`),
+          project.attention ? t("待审查或失败", "Needs review or failed") : ""].filter(Boolean).join(" · ")}
           style={{ ...row, flexWrap: "nowrap", gap: space[1] }}>
           <ProjectText projectId={project.id} projects={[project.name]} lines={1} style={{ fontSize: fontSize.sm, maxWidth: 160 }}>{project.name}</ProjectText>
           {Array.from({ length: marks }, (_, i) => <RunningMark key={i} />)}
@@ -172,6 +172,6 @@ function ActivityStrip({ props, pad, open, onToggle, t }: { props: BoardLayoutPr
         </span>;
       })}
     </div>
-    <Button variant="ghost" size="sm" label={open ? t("진행 닫기", "Hide progress") : t("진행 보기", "Show progress")} expanded={open} onPress={onToggle} />
+    <Button variant="ghost" size="sm" label={open ? t("隐藏进度", "Hide progress") : t("显示进度", "Show progress")} expanded={open} onPress={onToggle} />
   </div>;
 }

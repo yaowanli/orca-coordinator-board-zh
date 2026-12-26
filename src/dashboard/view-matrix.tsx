@@ -25,7 +25,7 @@ export function MatrixView(props: BoardLayoutProps) {
   const [cell, setCell] = useState<CellRef | null>(null);
   const [opened, setOpened] = useState<CellRef[]>([]);
   const narrow = isNarrow(compact, width);
-  const rows = matrixRows({ ...projects, peers: [] }, t("공통", "Host-wide"));
+  const rows = matrixRows({ ...projects, peers: [] }, t("全主机", "Host-wide"));
   const mounted = liveCells(opened, rows);
   const onCell = (next: CellRef) => {
     setCell(current => toggleCell(current, next));
@@ -37,7 +37,7 @@ export function MatrixView(props: BoardLayoutProps) {
       {slots.notices}
       <div style={{ ...row, gap: space[2] }}>
         <Button variant="secondary" size="sm" expanded={operations.open}
-          label={operations.open ? t("코디네이터 요청 닫기", "Close coordinator request") : t("코디네이터에 요청", "Ask the coordinator")}
+          label={operations.open ? t("关闭协调者请求", "Close coordinator request") : t("询问协调者", "Ask the coordinator")}
           onPress={() => setOperations(state => ({ open: !state.open, mounted: true }))} />
       </div>
       {/* Stays mounted once opened so a half-written request survives closing the panel. */}
@@ -50,7 +50,7 @@ export function MatrixView(props: BoardLayoutProps) {
       <div style={{ ...column, gap: space[3] }}>
         <div style={row}>
           <Button variant="ghost" size="sm" expanded={progress.open}
-            label={progress.open ? t("세션 진행 접기", "Hide session progress") : t("세션 진행 전체 보기", "Show all session progress")}
+            label={progress.open ? t("隐藏会话进度", "Hide session progress") : t("显示全部会话进度", "Show all session progress")}
             onPress={() => setProgress(state => ({ open: !state.open, mounted: true }))} />
         </div>
         {progress.mounted && <Hideable hidden={!progress.open}>{slots.progress}</Hideable>}
@@ -71,7 +71,7 @@ function DecisionRibbon({ entries, renderReceipt, name }: {
   const [selected, setSelected] = useState<string | null>(null);
   const active = ribbonEntries(entries);
   return <div style={{ ...column, gap: space[2] }}>
-    <SectionLabel count={active.length}>{t("내 결정", "My decisions")}</SectionLabel>
+    <SectionLabel count={active.length}>{t("我的决策", "My decisions")}</SectionLabel>
     {active.length > 0
       ? <div className="scroll" style={{ ...row, flexWrap: "nowrap", alignItems: "stretch", gap: space[2], paddingBottom: space[1] }}>
         {active.map(entry => {
@@ -84,19 +84,19 @@ function DecisionRibbon({ entries, renderReceipt, name }: {
             <StatusBadge tone={summary.tone} label={label} />
             <span className="clamp2" style={{ fontSize: fontSize.base }}>{summary.title}</span>
             <ProjectText projects={summary.projectIds.filter(id => id !== null).map(name)} lines={1} className="muted sm">
-              {summary.permission ? `${project} · ${t("세션에서 승인", "Approve in session")}` : project}
+              {summary.permission ? `${project} · ${t("在会话中批准", "Approve in session")}` : project}
             </ProjectText>
           </button>;
         })}
       </div>
-      : <p className="muted sm">{t("없음", "None")}</p>}
+      : <p className="muted sm">{t("无", "None")}</p>}
     {/* Every card stays mounted, shown or not, so a reply draft outlives a change of selection. */}
     {entries.map(entry => {
       const shown = entryDisplay(entry, selected);
       return <Hideable key={entry.key} hidden={!shown.card && !shown.receipts} style={{ gap: space[2] }}>
         {shown.receipts && entry.receipts.map(renderReceipt)}
         {shown.card && entry.summary?.permission && <p className="muted sm">
-          {t("권한 요청은 세션에서 승인합니다. 보드는 이 세션에 메시지를 보내지 않습니다.", "Approve permission requests in the session. The board does not message this session.")}
+          {t("权限请求请在会话中批准。看板不会向此会话发送消息。", "Approve permission requests in the session. The board does not message this session.")}
         </p>}
         <Hideable hidden={!shown.card}>
           <article className="surface" style={{ ...column, gap: space[2], padding: space[4], borderRadius: "var(--r-xl)" }}>{entry.card}</article>
@@ -112,12 +112,12 @@ function Mark({ mark }: { mark: MatrixMark }) {
 
 function itemLabel(item: LaneItem, t: Translate) {
   const title = matrixTitle(item);
-  return matrixPermission(item) ? `${title} · ${t("세션에서 승인", "Approve in session")}` : title;
+  return matrixPermission(item) ? `${title} · ${t("在会话中批准", "Approve in session")}` : title;
 }
 
 function CellItems({ items, limit }: { items: readonly LaneItem[]; limit: number }) {
   const { t } = useBoardLanguage();
-  if (!items.length) return <span className="muted sm">{t("없음", "None")}</span>;
+  if (!items.length) return <span className="muted sm">{t("无", "None")}</span>;
   const { shown, more } = cellPreview(items, limit);
   return <>
     {shown.map(item => {
@@ -177,14 +177,14 @@ function WideMatrix({ rows, projects, cell, mounted, onCell, wide }: {
   const head = "sm ellipsis muted";
   return <div style={{ border: "1px solid var(--border)", borderRadius: "var(--r-lg)", overflow: "hidden" }}>
     <div role="row" className="table-head" style={{ display: "flex" }}>
-      <div style={{ ...headCell, width: projectColumn, flex: "none" }}><span className={head} style={{ fontWeight: 500 }}>{t("프로젝트", "Project")}</span></div>
+      <div style={{ ...headCell, width: projectColumn, flex: "none" }}><span className={head} style={{ fontWeight: 500 }}>{t("项目", "Project")}</span></div>
       {matrixColumns.map(lane => <div key={lane} style={{ ...headCell, flex: 1, minWidth: 0 }}>
         <HeaderMark column={lane} /><span className={head} style={{ fontWeight: 500 }}>{matrixColumnLabel(lane, t)}</span>
       </div>)}
-      <div style={{ ...headCell, width: hostColumn, flex: "none" }}><span className={head} style={{ fontWeight: 500 }}>{t("호스트", "Host")}</span></div>
+      <div style={{ ...headCell, width: hostColumn, flex: "none" }}><span className={head} style={{ fontWeight: 500 }}>{t("主机", "Host")}</span></div>
     </div>
     {!rows.length && <div style={{ padding: space[3], borderTop: "1px solid var(--border)" }}>
-      <p className="muted sm">{t("표시할 프로젝트가 없습니다.", "No projects to show.")}</p>
+      <p className="muted sm">{t("没有可显示的项目。", "No projects to show.")}</p>
     </div>}
     {rows.map(line => <div key={line.key} style={{ borderTop: "1px solid var(--border)" }}>
       <div style={{ display: "flex" }}>
@@ -216,7 +216,7 @@ function NarrowMatrix({ rows, projects, cell, mounted, onCell }: {
     if (!next.delete(key)) next.add(key);
     return next;
   });
-  if (!rows.length) return <p className="muted sm">{t("표시할 프로젝트가 없습니다.", "No projects to show.")}</p>;
+  if (!rows.length) return <p className="muted sm">{t("没有可显示的项目。", "No projects to show.")}</p>;
   return <div style={{ border: "1px solid var(--border)", borderRadius: "var(--r-lg)", overflow: "hidden" }}>
     {rows.map((line, index) => {
       const expanded = open.has(line.key);
@@ -233,8 +233,8 @@ function NarrowMatrix({ rows, projects, cell, mounted, onCell }: {
           <span aria-hidden="true" className="muted">{expanded ? "▴" : "▾"}</span>
         </button>
         {(expanded || kept.length > 0) && <Hideable hidden={!expanded} style={{ gap: space[3], padding: `0 ${space[3]}px ${space[3]}px` }}>
-          {line.hosts.length > 0 && <p className="muted sm">{t("호스트", "Host")} · {hostSummary(line.hosts)}</p>}
-          {!filled.length && <p className="muted sm">{t("없음", "None")}</p>}
+          {line.hosts.length > 0 && <p className="muted sm">{t("主机", "Host")} · {hostSummary(line.hosts)}</p>}
+          {!filled.length && <p className="muted sm">{t("无", "None")}</p>}
           {filled.map(lane => <div key={lane} style={{ ...column, gap: space[1] }}>
             <SectionLabel count={line.cells[lane].length}>{matrixColumnLabel(lane, t)}</SectionLabel>
             <CellButton row={line} column={lane} cell={cell} onCell={onCell} limit={Infinity} style={{ borderRadius: "var(--r-lg)" }} />

@@ -19,16 +19,16 @@ export type BoardViewState = ReturnType<typeof useBoardViewMode>;
 
 export function BoardViewSwitch({ view }: { view: BoardViewState }) {
   const { t } = useBoardLanguage();
-  return <SegmentedControl accessibilityLabel={t("보드 보기", "Board view")} value={view.mode} disabled={view.saving}
+  return <SegmentedControl accessibilityLabel={t("看板视图", "Board view")} value={view.mode} disabled={view.saving}
     options={shownViewModes.map(id => ({ id, label: boardViewLabel(id, t) }))} onChange={id => void view.select(id)} />;
 }
 
 export function BoardViewSetting({ view }: { view: BoardViewState }) {
   const { t } = useBoardLanguage();
   return <div style={{ ...column, gap: space[2] }}>
-    <SectionLabel>{t("보드 보기", "Board view")}</SectionLabel>
+    <SectionLabel>{t("看板视图", "Board view")}</SectionLabel>
     <BoardViewSwitch view={view} />
     <p className="muted sm">{boardViewDescription(view.mode, t)}</p>
-    {view.saveFailed && <p role="status" className="warn sm">{t("보기 설정을 이 기기에 저장하지 못했습니다.", "Could not save the view on this device.")}</p>}
+    {view.saveFailed && <p role="status" className="warn sm">{t("无法将此视图保存到此设备。", "Could not save the view on this device.")}</p>}
   </div>;
 }

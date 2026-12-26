@@ -122,7 +122,7 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
     const t = host.t();
     const cli = host.bin ? cliPath(host.bin) : "coordinator-board";
     const text = BOARD_PREFIX + "\n" + t(
-      "이 채팅이 Coordinator Board의 코디네이터로 지정되었습니다. 채팅에서는 보드 명령 가운데 report만 쓸 수 있습니다. 사람이 결정할 일이나 확인할 결과는 셸에서 다음처럼 보고하세요. 글은 표준 입력으로 넘깁니다.\n",
+      "此聊天已被指定为协调看板的协调者。在聊天中，只能使用看板命令中的 report。需要由人决定或需要确认结果的事项，请在 Shell 中按如下方式报告。文本通过标准输入传入。\n",
       "This chat is now the Coordinator Board's coordinator. From a chat only the report command works. Report a decision for the person, or a result to check, from a shell like this, with the text on standard input:\n",
     ) + JSON.stringify(cli) + " report --as " + sessionId + " --kind question --text-file -";
     const messageId = createHash("sha256").update("coordinator-board/chat-coordinator/" + sessionId).digest("hex");
@@ -286,7 +286,7 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
   server.handle(saveNote, async (input, { paseo }) => {
     const sessions = await discoverSessions(paseo);
     if (!managedSessions(sessions, prefs.read()).some(session => session.id === input.sessionId)) {
-      throw new Error("이 호스트에서 해당 세션을 찾지 못했습니다. 보드를 새로 고쳐 주세요.");
+      throw new Error("在此主机上未找到该会话。请刷新看板。");
     }
     const outcome = notes.update(input);
     if (outcome.ok) invalidateCount();
@@ -296,7 +296,7 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
   });
   server.handle(setReporting, async ({ sessionId, enabled }, { paseo }) => {
     const sessions = await discoverSessions(paseo);
-    if (!managedSessions(sessions, prefs.read()).some(session => session.id === sessionId)) throw new Error("세션을 찾지 못했습니다.");
+    if (!managedSessions(sessions, prefs.read()).some(session => session.id === sessionId)) throw new Error("未找到会话。");
     reporting.set(sessionId, enabled);
     invalidateCount();
     return { ok: true };
@@ -392,10 +392,10 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
   server.handle(boardScope, async (change, { paseo }) => {
     const rows = await discoverSessions(paseo);
     if (change.kind === "project") {
-      if (change.enabled && change.projectId === await homeProject()) throw new Error("코디네이터 운영 폴더는 관리 프로젝트로 고를 수 없습니다.");
+      if (change.enabled && change.projectId === await homeProject()) throw new Error("协调者运行文件夹不能选择为管理项目。");
       if (change.enabled && !rows.some(r => r.projectId === change.projectId)) {
         const catalog = await paseo.projects.list();
-        if (!catalog.projects.some(p => p.projectId === change.projectId)) throw new Error("이 호스트에서 프로젝트를 찾을 수 없습니다.");
+        if (!catalog.projects.some(p => p.projectId === change.projectId)) throw new Error("在此主机上找不到项目。");
       }
       prefs.change(scope => {
         if (scope.projects.includes(change.projectId) !== change.enabled) delete scope.factCycle;
@@ -412,7 +412,7 @@ export function contribute(server: PluginServerContext, fleet: Fleet, dataDir: s
       });
     } else {
       prefs.change(scope => {
-        if (change.sessionId && !managedSessions(rows, scope).some(r => r.id === change.sessionId)) throw new Error("관리할 프로젝트의 세션을 선택해 주세요.");
+        if (change.sessionId && !managedSessions(rows, scope).some(r => r.id === change.sessionId)) throw new Error("请选择要管理项目的会话。");
         setCoordinator(scope, change.sessionId);
       });
       if (change.sessionId) await introduceChatCoordinator(change.sessionId).catch(() => undefined);

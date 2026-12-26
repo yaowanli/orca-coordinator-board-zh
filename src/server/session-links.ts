@@ -55,10 +55,10 @@ export function registerSessionLinks(server: PluginServerContext, store: Prefere
     const source = rows.find(row => row.id === input.sessionId && row.projectId === input.sourceProjectId);
     let link: SessionLink | null = null;
     if (input.targetProjectId !== null) {
-      if (!source || input.targetProjectId === input.sourceProjectId) throw Error("원래 소속과 다른 관리 프로젝트 및 현재 사용 가능한 원래 세션을 선택하세요.");
+      if (!source || input.targetProjectId === input.sourceProjectId) throw Error("请选择与原所属不同的管理项目以及当前可用的原会话。");
       const projects = (await paseo.projects.list()).projects;
       const target = projects.find(p => p.projectId === input.targetProjectId);
-      if (!target) throw Error("연결할 프로젝트가 이 호스트에 없습니다.");
+      if (!target) throw Error("此主机上没有可连接的项目。");
       link = {
         sessionId: source.id, sourceProjectId: source.projectId, sourceProjectTitle: source.projectTitle,
         title: source.title, workspaceTitle: source.workspaceTitle,
@@ -68,10 +68,10 @@ export function registerSessionLinks(server: PluginServerContext, store: Prefere
     store.change(scope => {
       const existing = scope.sessionLinks[input.sessionId];
       if ((existing?.targetProjectId ?? null) !== input.expectedTargetProjectId || (existing && existing.sourceProjectId !== input.sourceProjectId)) {
-        throw Error("세션 연결이 바뀌었습니다. 목록을 새로 고쳐 주세요.");
+        throw Error("会话连接已变更。请刷新列表。");
       }
       if (link) {
-        if (!scope.projects.includes(link.targetProjectId)) throw Error("대상 프로젝트를 관리 대상으로 먼저 선택하세요.");
+        if (!scope.projects.includes(link.targetProjectId)) throw Error("请先将目标项目选为管理对象。");
         scope.sessionLinks[input.sessionId] = link;
       } else {
         delete scope.sessionLinks[input.sessionId];

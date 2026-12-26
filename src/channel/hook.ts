@@ -37,7 +37,7 @@ export const cliPath = (bin: string, platform: NodeJS.Platform = process.platfor
  * (measured 2026-11-26: the bare name exited 127 on every first try), so always the absolute path.
  */
 export const cliCommand = (bin: string) => bin ? '"' + cliPath(bin) + '"' : 'coordinator-board'
-export const CLI_PATH_NOTE = 'Windows의 Orca는 PATH를 에이전트에 넘기지 않아 이름만으로는 찾지 못합니다(PowerShell에서는 앞에 `&`를 붙입니다).'
+export const CLI_PATH_NOTE = 'Windows 上的 Orca 不会把 PATH 传给智能体，因此无法仅通过名称找到（PowerShell 中需在前面加 `&`）。'
 
 export function callerToken(secret: string, terminalId: string): string {
   return createHmac('sha256', secret).update(terminalId).digest('hex')

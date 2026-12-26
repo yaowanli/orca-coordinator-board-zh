@@ -17,14 +17,14 @@ function excerptQuestion(text: string, dedicatedQuestion: boolean) {
     .filter(line => !/^\s*>/.test(line))
     .map(line => line.trim().replace(/^[-*•]\s+/, ""))
     .filter(Boolean);
-  const marker = /(?:^|[\s;·|—])(?:\*\*|__)?(?:결정\s*필요|내\s*결정|정할\s*(?:일|것)|결정\s*요청|질문|decision\s+(?:needed|required)|question)(?:\*\*|__)?\s*[:：](?:\*\*|__)?\s*/i;
+  const marker = /(?:^|[\s;·|—])(?:\*\*|__)?(?:需要决策|我的决策|待决定(?:事项)?|决策请求|问题|决定事项|decision\s+(?:needed|required)|question)(?:\*\*|__)?\s*[:：](?:\*\*|__)?\s*/i;
   // A question that starts its own structured field can carry a checklist or code after it.
   if (dedicatedQuestion && text.includes("\n") && marker.exec(text.trimStart())?.index === 0) return text.trim();
   for (const [index, line] of lines.entries()) {
     const match = marker.exec(line);
     if (!match) continue;
     const after = line.slice(match.index + match[0].length).trim() || lines[index + 1] || "";
-    if (after) return after.split(/(?<=[?？])\s|\s+(?=(?:근거|상태|배경|다음 단계|evidence|status|context)\s*[:：])/i)[0];
+    if (after) return after.split(/(?<=[?？])\s|\s+(?=(?:依据|证据|状态|背景|下一步|근거|evidence|status|context)\s*[:：])/i)[0];
   }
   if (dedicatedQuestion) return text.trim();
   // Select an actual question without including a preceding status sentence or changing its words.
@@ -39,11 +39,11 @@ export function decisionSummary({ session, note }: Card, t: Translate) {
   const decision = session.decision;
   const question = decision?.question || (note?.kind === "question" && note.text) || session.detail;
   const formal = !!session.nativePending || decision?.source === "permission";
-  const raw = question.replace(/^(?:코디네이터 판단|세션의 확인 요청) · /, "");
+  const raw = question.replace(/^(?:协调者判断|会话的确认请求) · /, "");
   const headline = formal ? sessionDetail(question, t)
     : decision?.source === "conversation" ? decision.questionMarkdown ?? raw
     : excerptQuestion(raw, !!decision || note?.kind === "question");
-  const normalize = (text: string) => text.replace(/^(?:코디네이터 판단|세션의 확인 요청) · /, "").trim();
+  const normalize = (text: string) => text.replace(/^(?:协调者判断|会话的确认请求) · /, "").trim();
   const evidence: string[] = [];
   for (const source of [question, session.detail, note?.kind !== "clear" && note?.text]) {
     const text = source && decision?.questionMarkdown && normalize(source) === normalize(question)
@@ -52,7 +52,7 @@ export function decisionSummary({ session, note }: Card, t: Translate) {
   }
   return {
     formal,
-    headline: headline || t("원래 세션에서 정할 내용을 확인하세요.", "Open the session to review the decision."),
+    headline: headline || t("打开会话以查看该决策。", "Open the session to review the decision."),
     evidence,
   };
 }

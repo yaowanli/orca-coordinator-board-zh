@@ -48,19 +48,19 @@ export function matrixColumn(lane: Lane): MatrixColumn {
 }
 
 export function matrixColumnLabel(column: MatrixColumn, t: Translate) {
-  if (column === "human") return t("내 결정", "My decisions");
-  if (column === "running") return t("진행 중", "In progress");
-  if (column === "review") return t("확인 대기", "Awaiting review");
-  if (column === "idle") return t("대기 중", "Idle");
-  return t("완료", "Done");
+  if (column === "human") return t("我的决策", "My decisions");
+  if (column === "running") return t("进行中", "In progress");
+  if (column === "review") return t("等待审查", "Awaiting review");
+  if (column === "idle") return t("空闲", "Idle");
+  return t("已完成", "Done");
 }
 
 function matrixColumnShort(column: MatrixColumn, t: Translate) {
-  if (column === "human") return t("결정", "Decide");
-  if (column === "running") return t("진행", "Running");
-  if (column === "review") return t("확인", "Review");
-  if (column === "idle") return t("대기", "Idle");
-  return t("완료", "Done");
+  if (column === "human") return t("待决策", "Decide");
+  if (column === "running") return t("进度", "Running");
+  if (column === "review") return t("待审查", "Review");
+  if (column === "idle") return t("等待", "Idle");
+  return t("已完成", "Done");
 }
 
 export type MatrixCells = Record<MatrixColumn, LaneItem[]>;
@@ -153,7 +153,7 @@ export function matrixRows(sources: MatrixSources, hostWideTitle: string): Matri
 // "결정 2 · 진행 3 · 확인 1" for the collapsed narrow row. Empty columns stay out of the summary.
 export function matrixSummary(cells: MatrixCells, t: Translate) {
   const parts = matrixColumns.filter(column => cells[column].length).map(column => `${matrixColumnShort(column, t)} ${cells[column].length}`);
-  return parts.length ? parts.join(" · ") : t("항목 없음", "Nothing here");
+  return parts.length ? parts.join(" · ") : t("暂无内容", "Nothing here");
 }
 
 export type CellRef = { row: string; column: MatrixColumn };

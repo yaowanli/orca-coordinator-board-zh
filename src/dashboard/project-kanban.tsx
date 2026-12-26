@@ -45,10 +45,10 @@ export function CardView({ card, open, sessionHostLabel }: { card: Card; open: O
     : session.decision?.questionMarkdown ?? question;
   const detailIsQuestion = !!question && (question === session.detail || session.detail.endsWith(" · " + question));
   const runtime = [session.provider, session.model === session.provider ? null : session.model].filter(Boolean).join(" / ");
-  const noteTitle = note && note.kind !== "clear" ? [note.origin === "agent" ? t("세션 보고", "Session report") : null, noteLabel(note.kind, t)].filter(Boolean).join(" · ") : null;
+  const noteTitle = note && note.kind !== "clear" ? [note.origin === "agent" ? t("会话报告", "Session report") : null, noteLabel(note.kind, t)].filter(Boolean).join(" · ") : null;
   return <div style={{ ...column, padding: 10, borderRadius: "var(--r-md)", border: "1px solid var(--border)", background: "var(--bg)", gap: 6 }}>
     <button type="button" className="press" style={{ ...column, gap: 3 }} aria-expanded={expanded}
-      aria-label={t(`${session.title} · ${expanded ? "상세 접기" : "상세 보기"}`, `${session.title} · ${expanded ? "Hide details" : "View details"}`)}
+      aria-label={t(`${session.title} · ${expanded ? "收起详情" : "查看详情"}`, `${session.title} · ${expanded ? "Hide details" : "View details"}`)}
       onClick={() => setExpanded(value => !value)}>
       <span style={{ ...row, flexWrap: "nowrap", gap: 4, width: "100%" }}>
         {card.lane === "running" && <RunningMark />}
@@ -56,33 +56,33 @@ export function CardView({ card, open, sessionHostLabel }: { card: Card; open: O
         <span className="muted" style={{ display: "inline-flex" }}>{expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</span>
       </span>
       <span className="muted sm ellipsis" style={{ width: "100%" }}>
-        {card.lane === "human" ? t("내 답을 기다리는 중", "Waiting for my decision")
+        {card.lane === "human" ? t("等待我决策", "Waiting for my decision")
           : managed ?? tracked
           ?? (session.detail ? sessionDetail(session.detail, t) : laneLabel(card.lane, t))}
       </span>
-      {!!sessionHostLabel && <span className="muted sm">{t("실행 호스트", "Host")} · {sessionHostLabel}</span>}
+      {!!sessionHostLabel && <span className="muted sm">{t("执行主机", "Host")} · {sessionHostLabel}</span>}
     </button>
-    <SessionChip label={t("세션", "Session")} accessibilityLabel={t(`세션 열기 · ${session.title}`, `Open session · ${session.title}`)} onPress={() => open(session.id)} />
-    {fact && <p className="muted sm">{fact.current ? "" : t("이전 · ", "Previous · ")}{factStatus(fact, t)}</p>}
+    <SessionChip label={t("会话", "Session")} accessibilityLabel={t(`打开会话 · ${session.title}`, `Open session · ${session.title}`)} onPress={() => open(session.id)} />
+    {fact && <p className="muted sm">{fact.current ? "" : t("上一条 · ", "Previous · ")}{factStatus(fact, t)}</p>}
     {expanded && <>
       {fact && <div style={{ ...column, gap: 3 }}>
         <p>{fact.answer}</p>
-        <p className="muted sm">{t("확인 근거", "Source")} · {fact.source}</p>
+        <p className="muted sm">{t("来源", "Source")} · {fact.source}</p>
       </div>}
-      <p className="muted sm">{[session.sourceProjectTitle && t(`원래 소속 ${session.sourceProjectTitle}`, `From ${session.sourceProjectTitle}`), session.workspaceTitle, runtime].filter(Boolean).join(" · ")}</p>
+      <p className="muted sm">{[session.sourceProjectTitle && t(`原所属 ${session.sourceProjectTitle}`, `From ${session.sourceProjectTitle}`), session.workspaceTitle, runtime].filter(Boolean).join(" · ")}</p>
       {!!session.detail && !detailIsQuestion && !managed && <Markdown source={sessionDetail(session.detail, t)} muted />}
       {!!displayedQuestion && note?.text !== question && <Markdown source={displayedQuestion} />}
       {item && <div style={{ ...column, gap: 3 }}>
-        <p className="muted sm">{t("작업", "Work")} · {item.title}{tracked ? " · " + tracked : ""}</p>
-        {item.doneMeans && <p className="muted sm">{t("완료 기준", "Done means")} · {item.doneMeans}</p>}
+        <p className="muted sm">{t("工作", "Work")} · {item.title}{tracked ? " · " + tracked : ""}</p>
+        {item.doneMeans && <p className="muted sm">{t("完成标准", "Done means")} · {item.doneMeans}</p>}
         {item.report && note?.text !== item.report.text && <Markdown source={item.report.text} />}
       </div>}
       {noteTitle && note && <div style={{ ...column, gap: 3 }}>
         <p className="muted sm">{noteTitle}</p>
         <Markdown source={note.text} />
       </div>}
-      {edit && <div><Button size="sm" label={noteTitle ? t("기록 편집", "Edit note") : t("기록 추가", "Add note")}
-        accessibilityLabel={t(`기록 편집 · ${session.title}`, `Edit note · ${session.title}`)} onPress={() => edit(session.id)} /></div>}
+      {edit && <div><Button size="sm" label={noteTitle ? t("编辑记录", "Edit note") : t("添加记录", "Add note")}
+        accessibilityLabel={t(`编辑记录 · ${session.title}`, `Edit note · ${session.title}`)} onPress={() => edit(session.id)} /></div>}
     </>}
   </div>;
 }
@@ -94,8 +94,8 @@ function RecordPreview({ item, render, links }: { item: TrackedDecision; render:
   const { t } = useBoardLanguage();
   const title = useMemo(() => plainDecisionTitle(item.title), [item.title]);
   return <div style={{ ...column, gap: 4 }}>
-    <Button label={expanded ? t("결정 카드 접기", "Hide decision card") : title}
-      accessibilityLabel={t(`결정 카드 · ${title}`, `Decision card · ${title}`)} expanded={expanded} onPress={() => setExpanded(v => !v)} />
+    <Button label={expanded ? t("收起决策卡片", "Hide decision card") : title}
+      accessibilityLabel={t(`决定卡片 · ${title}`, `Decision card · ${title}`)} expanded={expanded} onPress={() => setExpanded(v => !v)} />
     {!expanded && (links.owner || links.source) && <div style={{ ...row, gap: 6 }}>
       <TrackedSessionChips title={title} links={links} />
     </div>}
@@ -109,11 +109,11 @@ function Column({ lane, entries }: { lane: ColumnKind; entries: Entry[] }) {
   return <div className="surface" style={{ ...column, padding: 8, borderRadius: "var(--r-md)", gap: 7 }}>
     <div style={{ ...row, flexWrap: "nowrap", gap: 6 }}>
       <span style={{ width: 7, height: 7, borderRadius: 9999, flex: "none", background: accent(lane) }} />
-      <span role="heading" aria-level={4} style={{ flex: 1, fontWeight: 500 }}>{lane === "history" ? t("결정 후속", "Decision follow-up") : laneLabel(lane, t)}</span>
+      <span role="heading" aria-level={4} style={{ flex: 1, fontWeight: 500 }}>{lane === "history" ? t("决策跟进", "Decision follow-up") : laneLabel(lane, t)}</span>
       <span className="muted">{entries.length}</span>
     </div>
     {entries.slice(0, limit).map(entry => <div key={entry.key}>{entry.content}</div>)}
-    {entries.length > limit && <Button label={t(`결정·작업 ${entries.length - limit}개 더 보기`, `Show ${entries.length - limit} more items`)} onPress={() => setLimit(n => n + 10)} />}
+    {entries.length > limit && <Button label={t(`查看更多决定·任务 ${entries.length - limit}项`, `Show ${entries.length - limit} more items`)} onPress={() => setLimit(n => n + 10)} />}
   </div>;
 }
 
@@ -147,7 +147,7 @@ export function Project({ projectId, title, decisions, cards, records, history =
       <span role="heading" aria-level={3}>{title}</span>
     </ProjectText>
     <p className="muted" style={{ fontSize: 13 }}>
-      {t(`세션 ${cards.length}개 · 진행 중인 세션 ${running}개 · 내 결정 ${decisions}건`, `Sessions ${cards.length} · Running sessions ${running} · My decisions ${decisions}`)}
+      {t(`会话 ${cards.length}个 · 进行中的会话 ${running}个 · 我的决定 ${decisions}条`, `Sessions ${cards.length} · Running sessions ${running} · My decisions ${decisions}`)}
     </p>
     {stacked ? <div style={{ ...column, gap: COLUMN_GAP }}>{columns}</div>
       : <div className="scroll" style={{ display: "flex", gap: COLUMN_GAP, paddingBottom: 5, alignItems: "flex-start" }}>{columns}</div>}

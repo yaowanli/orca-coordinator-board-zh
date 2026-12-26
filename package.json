@@ -1,12 +1,12 @@
 {
-  "name": "orca-coordinator-board",
-  "version": "0.13.3",
+  "name": "orca-coordinator-board-zh",
+  "version": "0.13.3-zh.1",
   "private": true,
-  "description": "Orca plugin: group agent sessions by project and answer the ones waiting for you.",
+  "description": "Orca 协调看板中文二开版：按项目汇总智能体会话，直接回复等待处理的提问、权限请求和 PR。",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/hseunghwan/orca-coordinator-board.git"
+    "url": "git+https://github.com/yaowanli/orca-coordinator-board-zh.git"
   },
   "scripts": {
     "build": "node build.mjs",

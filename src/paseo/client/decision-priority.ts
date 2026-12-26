@@ -40,18 +40,18 @@ export function rankDecisionRows({prs, records, sessions}:{
 
 type Translate = (ko:string,en:string)=>string;
 const labels:Record<PriorityReason, [string,string]> = {
-    overdue:["기한 지남","Overdue"], now:["지금 결정","Needs a decision now"], permission:["권한 승인 대기","Awaiting permission"],
-    reply:["답변 대기","Awaiting reply"], blocker:["후속 작업 대기","Holding up work"], today:["오늘까지","Due today"],
-    week:["이번 주","This week"], scheduled:["기한 있음","Scheduled"], undated:["기한 없음","No deadline"],
+    overdue:["已过期","Overdue"], now:["立即决策","Needs a decision now"], permission:["等待权限审批","Awaiting permission"],
+    reply:["等待回复","Awaiting reply"], blocker:["后续工作受阻","Holding up work"], today:["到今天为止","Due today"],
+    week:["本周","This week"], scheduled:["有期限","Scheduled"], undated:["无期限","No deadline"],
   };
 
 function waitDuration(minutes: number): [string, string] {
-  if (minutes < 1) return ["1분 미만", "<1m"];
-  if (minutes < 60) return [minutes + "분", minutes + "m"];
+  if (minutes < 1) return ["不足1分钟", "<1m"];
+  if (minutes < 60) return [minutes + "分钟", minutes + "m"];
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return [hours + "시간", hours + "h"];
+  if (hours < 24) return [hours + "时间", hours + "h"];
   const days = Math.floor(hours / 24);
-  return [days + "일", days + "d"];
+  return [days + "天", days + "d"];
 }
 
 export function priorityLabel(row: RankedDecision, t: Translate, now = Date.now()) {
@@ -61,5 +61,5 @@ export function priorityLabel(row: RankedDecision, t: Translate, now = Date.now(
   if (row.reason === "permission" || row.reason === "reply" || row.reason === "blocker") {
     return t(ko + " " + koAge, en + " · " + enAge);
   }
-  return t(ko + " · " + koAge + " 대기", en + " · waiting " + enAge);
+  return t(ko + " · " + koAge + " 等待", en + " · waiting " + enAge);
 }

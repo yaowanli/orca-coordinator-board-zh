@@ -38,7 +38,7 @@ export function activeDecisionCount(entries: readonly DecisionEntry[]) {
 }
 
 export function inboxSectionLabel(id: InboxSectionId, t: Translate) {
-  return id === "handled" ? t("처리함", "Handled") : decisionGroupLabel(id, t);
+  return id === "handled" ? t("已处理", "Handled") : decisionGroupLabel(id, t);
 }
 
 // Keeps the chosen row while it is listed. A row that left the list hands the selection to the row that
@@ -80,20 +80,20 @@ export function inboxKeyStep(event: KeyLike, target: KeyTarget): -1 | 0 | 1 {
 }
 
 export function waitAge(minutes: number, t: Translate) {
-  if (minutes < 1) return t("1분 미만", "<1m");
-  if (minutes < 60) return t(`${minutes}분`, `${minutes}m`);
+  if (minutes < 1) return t("不足1分钟", "<1m");
+  if (minutes < 60) return t(`${minutes}分钟`, `${minutes}m`);
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return t(`${hours}시간`, `${hours}h`);
-  return t(`${Math.floor(hours / 24)}일`, `${Math.floor(hours / 24)}d`);
+  if (hours < 24) return t(`${hours}小时`, `${hours}h`);
+  return t(`${Math.floor(hours / 24)}天`, `${Math.floor(hours / 24)}d`);
 }
 
 export function handledLabel(status: CompletedAction["status"], t: Translate) {
-  if (status === "sent") return t("답장 보냄", "Reply sent");
-  if (status === "saved") return t("보드에 저장함", "Saved to board");
-  if (status === "reviewed") return t("확인함", "Reviewed");
-  if (status === "merged") return t("병합함", "Merged");
-  if (status === "already-merged") return t("이미 병합됨", "Already merged");
-  return t("이미 닫힘", "Already closed");
+  if (status === "sent") return t("已发送回复", "Reply sent");
+  if (status === "saved") return t("已保存到看板", "Saved to board");
+  if (status === "reviewed") return t("已查看", "Reviewed");
+  if (status === "merged") return t("已合并", "Merged");
+  if (status === "already-merged") return t("已合并", "Already merged");
+  return t("已关闭", "Already closed");
 }
 
 export type InboxRow = { title: string; tone: Tone; aside: string | null; meta: string; permission: boolean; handled: boolean };
@@ -109,13 +109,13 @@ export function inboxRow(entry: DecisionEntry, name: (id: string | null) => stri
   if (!row || !summary) {
     const receipt = entry.receipts[entry.receipts.length - 1];
     return {
-      title: receipt?.title || t("처리한 결정", "Handled decision"), tone: "success", aside: null, permission: false, handled: true,
-      meta: [receipt ? projectNames(receipt.projectIds, name) : "", receipt ? handledLabel(receipt.status, t) : t("처리함", "Handled")].filter(Boolean).join(" · "),
+      title: receipt?.title || t("已处理的决策", "Handled decision"), tone: "success", aside: null, permission: false, handled: true,
+      meta: [receipt ? projectNames(receipt.projectIds, name) : "", receipt ? handledLabel(receipt.status, t) : t("已处理", "Handled")].filter(Boolean).join(" · "),
     };
   }
   const aside = row.kind === "pull" ? `#${row.pr.number}`
     : row.waitingSince === null ? null : waitAge(Math.max(0, Math.floor((now - row.waitingSince) / 60_000)), t);
-  const reason = summary.permission ? t("세션에서 승인", "Approve in session") : priorityLabel({ ...row, waitingSince: null }, t, now);
+  const reason = summary.permission ? t("在会话中批准", "Approve in session") : priorityLabel({ ...row, waitingSince: null }, t, now);
   return { title: summary.title, tone: summary.tone, aside, permission: summary.permission, handled: false,
     meta: [projectNames(summary.projectIds, name), reason].filter(Boolean).join(" · ") };
 }

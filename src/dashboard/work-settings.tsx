@@ -42,19 +42,19 @@ export function WorkSettingsCard() {
       <span style={{ minWidth: 0, flex: 1 }}>{t(...label)}</span>
       <input className="input" inputMode="numeric" style={{ width: 90 }} aria-label={t(...label)} value={value}
         disabled={state === "saving" || state === "loading"} onChange={event => set(event.target.value)} />
-      <span className="muted">{t("분", "min")}</span>
+      <span className="muted">{t("分钟", "min")}</span>
     </label>;
   return <section className="surface" style={{ ...column, gap: 8, padding: 14, borderRadius: "var(--r-xl)" }}>
-    <span role="heading" aria-level={2} style={{ fontSize: 17, lineHeight: "24px", fontWeight: 600 }}>{t("작업 방치 기준", "Stale work")}</span>
-    <p className="muted">{t("보드가 배정한 작업이 이 시간 동안 멈춰 있거나 완료 확인에 답하지 않으면 방치로 표시하고 코디네이터에게 알립니다.",
+    <span role="heading" aria-level={2} style={{ fontSize: 17, lineHeight: "24px", fontWeight: 600 }}>{t("工作停滞", "Stale work")}</span>
+    <p className="muted">{t("看板分配的工作若闲置此时长未处理，或未回应完成检查，将被标记为已过期并通知协调者。",
       "Work the board assigned is marked stale, and the coordinator told, when it sits idle this long or leaves the done check unanswered.")}</p>
-    {state === "loading" && <p role="status" className="muted">{t("기준을 읽고 있습니다.", "Loading…")}</p>}
+    {state === "loading" && <p role="status" className="muted">{t("加载中…", "Loading…")}</p>}
     {saved && <>
-      {field(["대기 시간", "Idle for"], idle, setIdle)}
-      {field(["완료 확인 무응답", "No answer to the done check for"], ask, setAsk)}
-      {!valid && <p role="status" className="danger">{t("5분에서 10080분 사이로 적어 주세요.", "Use 5 to 10080 minutes.")}</p>}
-      <div><Button size="sm" label={state === "saving" ? t("저장 중…", "Saving…") : t("기준 저장", "Save")} disabled={!valid || !dirty || state === "saving"} onPress={() => void save()} /></div>
+      {field(["等待时间", "Idle for"], idle, setIdle)}
+      {field(["完成确认无回应", "No answer to the done check for"], ask, setAsk)}
+      {!valid && <p role="status" className="danger">{t("请输入 5 到 10080 分钟。", "Use 5 to 10080 minutes.")}</p>}
+      <div><Button size="sm" label={state === "saving" ? t("保存中…", "Saving…") : t("保存基准", "Save")} disabled={!valid || !dirty || state === "saving"} onPress={() => void save()} /></div>
     </>}
-    {state === "error" && <p role="status" className="danger">{t("작업 방치 기준을 읽거나 저장하지 못했습니다.", "Could not load or save the stale work settings.")}</p>}
+    {state === "error" && <p role="status" className="danger">{t("无法加载或保存工作停滞设置。", "Could not load or save the stale work settings.")}</p>}
   </section>;
 }

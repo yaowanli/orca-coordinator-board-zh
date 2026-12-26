@@ -215,10 +215,10 @@ export function workItemView(item: WorkItem): WorkItemView {
 export function escalationQuestion(item: WorkItem): string | null {
   if (item.phase !== "escalated") return null;
   return [
-    "코디네이터 검증이 " + (item.attempts ?? MAX_FIX_ATTEMPTS + 1) + "번 실패해 보드가 사람에게 넘겼습니다(작업: " + item.title + ").",
-    ...(item.doneMeans ? ["완료 기준: " + item.doneMeans] : []),
-    ...(item.failure ? ["마지막 반려 사유: " + item.failure.text] : []),
-    "이 세션에 이어서 할 일을 답장하거나, 끝난 일이면 카드를 완료로 기록하세요.",
+    "协调者验证已 " + (item.attempts ?? MAX_FIX_ATTEMPTS + 1) + "次失败，看板已转交给人（任务： " + item.title + ").",
+    ...(item.doneMeans ? ["完成标准： " + item.doneMeans] : []),
+    ...(item.failure ? ["最后一次退回原因： " + item.failure.text] : []),
+    "请回复此会话接下来要做的工作，或者如果工作已完成，请将卡片记录为完成。",
   ].join("\n");
 }
 

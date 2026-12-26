@@ -98,9 +98,9 @@ export function validateCandidates(grade: Grade, candidates: RouteChoice[], cata
   for (const choice of candidates) {
     const retained = saved.some(prior => sameRoute(prior, choice));
     if (!retained && (!eligibleProvider(grade, choice.provider, false, catalog) || !available(choice, catalog))) {
-      throw new Error("이 등급과 호스트에서 사용할 수 있는 실행기·모델·추론 강도를 선택해 주세요.");
+      throw new Error("请选择此等级和主机上可用的提供商·模型·推理强度。");
     }
-    if (seen.some(prior => sameRoute(prior, choice))) throw new Error("같은 배정 후보가 두 번 있습니다.");
+    if (seen.some(prior => sameRoute(prior, choice))) throw new Error("同一分配候选出现了两次。");
     seen.push(choice);
   }
 }

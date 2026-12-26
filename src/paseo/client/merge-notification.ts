@@ -2,10 +2,10 @@ import type { MergeNotification } from "../shared/prs";
 import type { Translate } from "../view-types";
 
 const labels = {
-  sent: ["코디네이터에 전달됨", "Delivered to coordinator"],
-  queued: ["코디네이터 전달 대기", "Queued for coordinator"],
-  unavailable: ["코디네이터 전달 불가", "Could not notify coordinator"],
-  unconfirmed: ["코디네이터 전달 미확인", "Delivery to coordinator unconfirmed"],
+  sent: ["已通知协调者", "Delivered to coordinator"],
+  queued: ["等待通知协调者", "Queued for coordinator"],
+  unavailable: ["无法通知协调者", "Could not notify coordinator"],
+  unconfirmed: ["通知协调者未确认", "Delivery to coordinator unconfirmed"],
 } as const;
 
 export function mergeNotificationLabel(notification: MergeNotification | undefined, t: Translate) {

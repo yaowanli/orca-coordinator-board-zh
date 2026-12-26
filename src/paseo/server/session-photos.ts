@@ -25,7 +25,7 @@ export class SessionPhotoStore {
     mkdirSync(this.directory, { recursive: true, mode: 0o700 });
     if (existsSync(dest)) {
       const prior = this.references(dest);
-      if (JSON.stringify(prior) !== JSON.stringify(refs)) throw Error("첨부 사진이 이전 요청과 다릅니다.");
+      if (JSON.stringify(prior) !== JSON.stringify(refs)) throw Error("附件照片与先前的请求不同。");
       return;
     }
     const staging = mkdtempSync(join(this.directory, ".pending-"));
@@ -33,7 +33,7 @@ export class SessionPhotoStore {
       if (!saveLocalPhotos(staging, key, images, () => {
         writeFileSync(join(staging, "photos.json"), JSON.stringify(refs), { mode: 0o600 });
         return true;
-      })) throw Error("세션에 표시할 사진을 저장하지 못했습니다.");
+      })) throw Error("无法保存要在会话中显示的图片。");
       renameSync(staging, dest);
     } finally {
       rmSync(staging, { recursive: true, force: true });

@@ -69,8 +69,8 @@ export class HostWatch {
       remoteRunning,
       checkedAt: new Date(this.now()).toISOString(),
       ...(anyOnline ? {} : { note: environments.length
-        ? t("연결된 다른 Orca 환경이 없어 원격 실행 세션을 읽지 않았습니다.", "No paired Orca environment answered, so no remote running sessions were read.")
-        : t("짝지은 다른 Orca 환경이 없습니다.", "There is no paired Orca environment.") }),
+        ? t("没有已配对的 Orca 环境响应，因此未读取远程运行中的会话。", "No paired Orca environment answered, so no remote running sessions were read.")
+        : t("没有已配对的 Orca 环境。", "There is no paired Orca environment.") }),
     };
   }
 }

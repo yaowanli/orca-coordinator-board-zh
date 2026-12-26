@@ -65,34 +65,34 @@ export function Clarification({ card, title, recipientId, recipientTitle, entrie
     finally { sending.current = false; setBusy(false); onRefresh(); }
   }
   return <>
-    <Button label={t("질문하기", "Ask a question")} accessibilityLabel={label("질문하기", "Ask a question")}
+    <Button label={t("提问", "Ask a question")} accessibilityLabel={label("提问", "Ask a question")}
       expanded={expanded} disabled={busy || photos.reading} onPress={toggle} />
     {expanded && <div style={{ ...column, width: "100%", gap: 6 }}>
-      {!card || !recipientId ? <p className="muted">{t("질문을 보낼 세션을 확인할 수 없습니다.", "No verified session is available for this question.")}</p> : <>
-        <p className="muted sm">{t("질문 받을 세션", "Question recipient")} · {recipientTitle || recipientId}</p>
-        {changed && <div><Button label={t("바뀐 질문과 수신자 확인", "Confirm updated question and recipient")}
+      {!card || !recipientId ? <p className="muted">{t("没有可用于此问题的已验证会话。", "No verified session is available for this question.")}</p> : <>
+        <p className="muted sm">{t("问题接收者", "Question recipient")} · {recipientTitle || recipientId}</p>
+        {changed && <div><Button label={t("确认更新后的问题和接收者", "Confirm updated question and recipient")}
           onPress={() => { setDraftTarget(target); setError(false); }} /></div>}
         <PhotoComposer draft={photos} disabled={busy || changed}>
           <SendTextInput send={sendQuestion} maxLength={4000} disabled={busy || changed} {...focus}
-            aria-label={label("질문 내용", "Question text")} value={text} onChange={event => setText(event.target.value)}
-            placeholder={t("결정하기 전에 궁금한 점을 적어 주세요", "What would you like to ask before deciding?")} style={{ minHeight: 48 }} />
+            aria-label={label("问题内容", "Question text")} value={text} onChange={event => setText(event.target.value)}
+            placeholder={t("在做决定前你想问什么？", "What would you like to ask before deciding?")} style={{ minHeight: 48 }} />
         </PhotoComposer>
-        {error && <p role="status" className="warn">{t("질문 전송을 확인하지 못했습니다. 같은 내용으로 다시 시도해 주세요.", "Question delivery is unconfirmed. Retry with the same question.")}</p>}
-        <div><SendButton label={t("질문 보내기", "Send question")} accessibilityLabel={label("질문 보내기", "Send question")} send={sendQuestion} selected /></div>
+        {error && <p role="status" className="warn">{t("无法确认问题已送达。请用相同问题重试。", "Question delivery is unconfirmed. Retry with the same question.")}</p>}
+        <div><SendButton label={t("发送问题", "Send question")} accessibilityLabel={label("发送问题", "Send question")} send={sendQuestion} selected /></div>
       </>}
     </div>}
     {(history.length > 0 || prior.length > 0) && <div className="thread">
-      <span role="heading" aria-level={4} style={{ fontWeight: 600 }}>{t("문답", "Questions and answers")}</span>
-      {hidden > 0 && <div><Button size="sm" label={t(`이전 문답 더 보기 · ${hidden}건`, `Show earlier questions · ${hidden}`)} onPress={() => setVisibleCount(count => count + 5)} /></div>}
+      <span role="heading" aria-level={4} style={{ fontWeight: 600 }}>{t("问答", "Questions and answers")}</span>
+      {hidden > 0 && <div><Button size="sm" label={t(`查看更多先前问答 · ${hidden}条`, `Show earlier questions · ${hidden}`)} onPress={() => setVisibleCount(count => count + 5)} /></div>}
       {prior.slice(hidden).map((entry, index) => <div key={index + hidden} style={{ ...column, gap: 2 }}>
         <Markdown source={"Q. " + entry.q} />
-        {entry.a ? <Markdown source={"A. " + entry.a} /> : <p className="muted">{t("답변 대기", "Awaiting reply")}</p>}
+        {entry.a ? <Markdown source={"A. " + entry.a} /> : <p className="muted">{t("等待回复", "Awaiting reply")}</p>}
       </div>)}
       {history.slice(Math.max(0, hidden - prior.length)).map(entry => <div key={entry.messageId} style={{ ...column, gap: 2 }}>
         {!!entry.question && <Markdown source={"Q. " + entry.question} />}
-        {!!entry.imageCount && <p className="muted sm">{t(`질문에 첨부한 사진 ${entry.imageCount}장`, `${entry.imageCount} photo(s) attached to question`)}</p>}
+        {!!entry.imageCount && <p className="muted sm">{t(`问题中附加的照片 ${entry.imageCount}张`, `${entry.imageCount} photo(s) attached to question`)}</p>}
         {entry.response ? <Markdown source={"A. " + entry.response} />
-          : <p role="status" className="muted">{entry.status === "pending" ? t("전송 확인 중", "Confirming delivery") : t("답변 대기", "Awaiting reply")}</p>}
+          : <p role="status" className="muted">{entry.status === "pending" ? t("发送未确认", "Confirming delivery") : t("等待回复", "Awaiting reply")}</p>}
       </div>)}
     </div>}
   </>;

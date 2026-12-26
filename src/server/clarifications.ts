@@ -28,8 +28,8 @@ type Stored = Preferences["clarifications"][string];
 type Target = NonNullable<ReturnType<typeof clarificationTarget>>;
 type View = ClarificationView & { notes: Record<string, Note> };
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
-const changed = "원래 질문이나 담당 세션이 바뀌었습니다. 카드를 새로 고쳐 주세요.";
-const uncertain = "추가 질문의 전송 여부를 확인하지 못했습니다. 같은 내용으로 다시 확인해 주세요.";
+const changed = "原问题或负责会话已变更。请刷新卡片。";
+const uncertain = "未能确认追加问题是否已发送。请用相同内容重新确认。";
 
 function requestId(key: string) {
   const hex = hash("coordinator-board/clarification/" + key);
@@ -43,7 +43,7 @@ function requestId(key: string) {
 }
 function body(input: ClarificationInput, target: Target) {
   return (
-    "[Coordinator Board · 추가 질문]\n" +
+    "[协调看板 · 追加问题]\n" +
     JSON.stringify({
       card: input.card,
       sourceSessionId: target.sourceSessionId,
@@ -52,7 +52,7 @@ function body(input: ClarificationInput, target: Target) {
       title: target.title,
       originalQuestion: target.question,
     }) +
-    "\n\n이 결정에 대한 추가 질문입니다. 아래 질문에 설명으로 답해 주세요. 결정·승인·병합·작업 실행은 별도입니다.\n\n" +
+    "\n\n这是对该决策的追加问题。请用说明回答下面的问题。决策、审批、合并与工作执行另行处理。\n\n" +
     input.question
   );
 }
@@ -169,11 +169,11 @@ export class ClarificationSender {
     const fingerprint = hash(JSON.stringify(identity));
     const running = this.active.get(id);
     if (running) {
-      if (running.fingerprint !== fingerprint) throw Error("같은 요청 키로 다른 질문을 보낼 수 없습니다.");
+      if (running.fingerprint !== fingerprint) throw Error("不能使用相同的请求键发送不同的问题。");
       return running.result;
     }
     if ([...this.active.values()].some((r) => r.key === key))
-      throw Error("이 카드의 추가 질문을 전송하고 있습니다.");
+      throw Error("正在发送此卡片的追加问题。");
     const result = this.deliver(sdk, input, id, fingerprint).finally(() => this.active.delete(id));
     this.active.set(id, { key, fingerprint, result });
     return result;
@@ -189,7 +189,7 @@ export class ClarificationSender {
     const receipt = { ok: true as const, messageId: id, recipientId: input.recipientId };
     let settled = false;
     if (previous) {
-      if (previous.fingerprint !== fingerprint) throw Error("같은 요청 키로 다른 질문을 보낼 수 없습니다.");
+      if (previous.fingerprint !== fingerprint) throw Error("不能使用相同的请求键发送不同的问题。");
       if (previous.status === "sent") return receipt;
       const all = await discoverSessions(sdk);
       const scopeNow = this.store.read();
@@ -217,7 +217,7 @@ export class ClarificationSender {
         destination.archivedAt ||
         destination.internal || destination.status==="closed" || destination.status==="error"
       )
-        throw Error("질문을 받을 수 있는 대기 중인 세션을 확인해 주세요.");
+        throw Error("请检查可接收问题的等待中会话。");
       const view = await this.getView(sdk, input.card);
       const target = clarificationTarget(input.card, view);
       if (!target || target.recipientId !== input.recipientId) throw Error(changed);

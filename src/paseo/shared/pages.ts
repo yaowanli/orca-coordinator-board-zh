@@ -11,7 +11,7 @@ export async function readPages<T>(read: (page: PageRequest) => Promise<Page<T>>
     entries.push(...page.entries);
     if (!page.pageInfo.hasMore) return entries;
     const next = page.pageInfo.nextCursor;
-    if (!next || visited.has(next)) throw new Error("Paseo가 다음 목록 페이지를 반환하지 않았습니다. 새로 고쳐 주세요.");
+    if (!next || visited.has(next)) throw new Error("Paseo 未返回下一页列表。请刷新。");
     visited.add(next);
     cursor = next;
   }

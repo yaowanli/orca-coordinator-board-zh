@@ -31,10 +31,10 @@ export function FactReplyControls() {
   }
   useEffect(() => { mounted.current = true; void refresh(); return () => { mounted.current = false; }; }, []);
   return <>
-    <p className="muted">{t("다이제스트를 요청하면 코디네이터가 보드에서 확인한 프로젝트 소속이나 세션 상태를 담당 세션에 알려 줍니다.", "When you request a digest, the coordinator can tell the assigned session its verified project or status.")}</p>
+    <p className="muted">{t("请求摘要时，协调者会告知所分配会话其已验证的项目或状态。", "When you request a digest, the coordinator can tell the assigned session its verified project or status.")}</p>
     <div style={row}>
-      {failed ? <Button label={t("설정 다시 읽기", "Reload setting")} disabled={busy} onPress={() => void refresh()} />
-        : <Button label={enabled === null ? t("설정 조회 중…", "Loading setting…") : enabled ? t("자동 답장 켜짐 · 끄기", "Automatic replies on · Turn off") : t("자동 답장 꺼짐 · 켜기", "Automatic replies off · Turn on")}
+      {failed ? <Button label={t("重新加载设置", "Reload setting")} disabled={busy} onPress={() => void refresh()} />
+        : <Button label={enabled === null ? t("正在加载设置…", "Loading setting…") : enabled ? t("自动回复已开启 · 关闭", "Automatic replies on · Turn off") : t("自动回复已关闭 · 开启", "Automatic replies off · Turn on")}
           selected={enabled === true} disabled={busy || enabled === null} onPress={() => void refresh(!enabled)} />}
     </div>
   </>;

@@ -75,16 +75,16 @@ export function PhotoComposer({ children, disabled, draft, questionIndex, showHi
   const [dragging, setDragging] = useState(false);
   const locked = disabled || draft.reading;
   const photos = draft.photos.filter(photo => photo.questionIndex === questionIndex);
-  const attachLabel = t("첨부 파일 추가", "Add attachment");
+  const attachLabel = t("添加附件", "Add attachment");
   const atLimit = draft.photos.length >= MAX_WORK_IMAGES;
   const readingHere = draft.reading && draft.inputScope === questionIndex;
   const error = draft.errors.get(questionIndex);
   const errorText = {
-    format: t("JPEG, PNG 또는 WebP 사진을 선택해 주세요.", "Choose JPEG, PNG or WebP photos."),
-    count: t("사진은 요청당 최대 4장까지 첨부할 수 있습니다.", "Attach up to 4 photos per request."),
-    size: t("각 사진은 0바이트보다 크고 5MiB 이하여야 합니다.", "Each photo must be nonempty and at most 5 MiB."),
-    total: t("첨부한 사진의 합계는 12MiB 이하여야 합니다.", "Attached photos must total at most 12 MiB."),
-    read: t("사진을 읽지 못했습니다. 파일을 다시 선택해 주세요.", "Could not read the photo. Select the file again."),
+    format: t("请选择 JPEG、PNG 或 WebP 照片。", "Choose JPEG, PNG or WebP photos."),
+    count: t("每次请求最多附加 4 张照片。", "Attach up to 4 photos per request."),
+    size: t("每张照片须非空且不超过 5 MiB。", "Each photo must be nonempty and at most 5 MiB."),
+    total: t("附加照片总计不超过 12 MiB。", "Attached photos must total at most 12 MiB."),
+    read: t("无法读取照片，请重新选择文件。", "Could not read the photo. Select the file again."),
   };
   return <div className="drop-zone" data-dragging={dragging}
     onDragOver={event => {
@@ -123,28 +123,28 @@ export function PhotoComposer({ children, disabled, draft, questionIndex, showHi
     <div style={{ ...row, gap: 8 }}>
       <button type="button" className="btn btn-outline btn-icon" aria-label={attachLabel} title={attachLabel} disabled={locked || atLimit}
         onClick={() => fileInput.current?.click()}><Paperclip /></button>
-      {(readingHere || photos.length > 0 || dragging || showHint) && <p role="status" className="muted sm">{readingHere ? t("사진 읽는 중…", "Reading photos…")
-        : dragging ? t("여기에 사진 놓기", "Drop photos here")
-        : photos.length ? t(`사진 ${photos.length}장`, `${photos.length} photo${photos.length === 1 ? "" : "s"}`)
-        : t("입력창에 사진을 끌어 놓거나 붙여넣으세요.", "Drop or paste photos into the input.")}</p>}
+      {(readingHere || photos.length > 0 || dragging || showHint) && <p role="status" className="muted sm">{readingHere ? t("正在读取照片…", "Reading photos…")
+        : dragging ? t("将照片拖到此处", "Drop photos here")
+        : photos.length ? t(`照片 ${photos.length}张`, `${photos.length} photo${photos.length === 1 ? "" : "s"}`)
+        : t("将照片拖入或粘贴到输入框。", "Drop or paste photos into the input.")}</p>}
     </div>
     {photos.map(photo => {
-      const name = photo.name || t(`사진 ${photo.id}`, `Photo ${photo.id}`);
+      const name = photo.name || t(`照片 ${photo.id}`, `Photo ${photo.id}`);
       const ordinal = draft.photos.indexOf(photo) + 1;
       const distinguish = draft.photos.some(other => other.id !== photo.id && other.name === photo.name);
       const displayName = distinguish ? `${ordinal}. ${name}` : name;
       return <div key={photo.id} style={{ ...row, flexWrap: "nowrap", gap: 8 }}>
-        <img className="thumb" src={photo.preview} alt={t(`첨부 사진 ${ordinal} · ${name}`, `Attached photo ${ordinal} · ${name}`)} decoding="async" />
+        <img className="thumb" src={photo.preview} alt={t(`附加照片 ${ordinal} · ${name}`, `Attached photo ${ordinal} · ${name}`)} decoding="async" />
         <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{displayName}</span>
-        <Button size="sm" variant="ghost" label={t("제거", "Remove")} accessibilityLabel={t(`사진 제거 · ${displayName}`, `Remove photo · ${displayName}`)}
+        <Button size="sm" variant="ghost" label={t("移除", "Remove")} accessibilityLabel={t(`移除照片 · ${displayName}`, `Remove photo · ${displayName}`)}
           disabled={locked} onPress={() => draft.remove(photo.id)} />
       </div>;
     })}
     {error && <div style={{ ...column, gap: 4 }}>
       <p role="status" className="danger">{errorText[error]}</p>
       <div style={{ ...row, gap: 6 }}>
-        <Button size="sm" label={t("파일 다시 선택", "Choose files again")} disabled={locked || atLimit} onPress={() => fileInput.current?.click()} />
-        <Button size="sm" label={t("실패한 첨부 취소", "Discard failed attachment")} disabled={locked} onPress={() => draft.dismissFailure(questionIndex)} />
+        <Button size="sm" label={t("重新选择文件", "Choose files again")} disabled={locked || atLimit} onPress={() => fileInput.current?.click()} />
+        <Button size="sm" label={t("放弃失败的附件", "Discard failed attachment")} disabled={locked} onPress={() => draft.dismissFailure(questionIndex)} />
       </div>
     </div>}
   </div>;

@@ -14,7 +14,7 @@ const SETTLE_WAIT_MS = 500
 
 export const homeDir = (dataDir: string) => join(dataDir, 'coordinator')
 /** The names the home shows in Orca's sidebar, in the board's language. */
-export const homeNames = (t: T) => ({ project: t('코디네이터 보드', 'Coordinator Board'), workspace: t('코디네이터 운영', 'Coordinator home') })
+export const homeNames = (t: T) => ({ project: t('协调看板', 'Coordinator Board'), workspace: t('协调者主页', 'Coordinator home') })
 
 const homeRepos = z.object({ repos: z.array(z.object({
   id: z.string(), path: z.string(), displayName: z.string(), externalWorktreeVisibility: z.string().nullish()

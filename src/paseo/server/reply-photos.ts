@@ -8,13 +8,13 @@ export function photoDigest({data, mimeType}: WorkImage) {
   // Buffer's base64 decoder accepts malformed input. Require the original canonical
   // encoding, then identify the file bytes independently of the picker-supplied MIME.
   const bytes = Buffer.from(data, "base64");
-  if (bytes.toString("base64") !== data) throw new Error("사진의 Base64 데이터를 확인해 주세요.");
+  if (bytes.toString("base64") !== data) throw new Error("请检查图片的 Base64 数据。");
   const pngHeader = "89504e470d0a1a0a0000000d49484452";
   const valid = mimeType === "image/png" ? bytes.length >= 33 && bytes.toString("hex", 0, 16) === pngHeader
     : mimeType === "image/jpeg" ? bytes.length > 4 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
     : bytes.length >= 20 && bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP" &&
       ["VP8 ", "VP8L", "VP8X"].includes(bytes.toString("latin1", 12, 16));
-  if (!valid) throw new Error("사진 데이터와 파일 형식이 일치하는지 확인해 주세요.");
+  if (!valid) throw new Error("请确认图片数据与文件格式是否一致。");
   return createHash("sha256").update(bytes).digest("hex");
 }
 

@@ -295,11 +295,11 @@ export function activateWith(orca: OrcaWorkerApi, deps: WorkerDeps): () => void 
     const workspace = focusedWorkspace(context, workspaces)
     orca.log(`open dashboard: focused ${context?.workspaceId ?? 'none'} -> ${workspace?.id ?? 'no match'}`)
     if (!workspace) {
-      return t('워크스페이스를 하나 연 뒤 다시 누르세요. 대시보드는 지금 보고 있는 워크스페이스에 탭으로 열립니다.',
+      return t('请先打开一个工作区，然后重试。看板会以标签页形式在当前查看的工作区中打开。',
         'Open a workspace, then try again. The dashboard opens as a tab in the workspace you are looking at.')
     }
     if (workspace.hostId && workspace.hostId !== 'local') {
-      return t('다른 호스트의 워크스페이스에서는 대시보드를 열 수 없습니다. 이 컴퓨터의 워크스페이스로 옮긴 뒤 누르세요.',
+      return t('无法在另一台主机的工作区中打开看板。请切换到本机的工作区。',
         'The dashboard cannot open in a workspace on another host. Switch to a workspace on this computer.')
     }
     try {
@@ -309,7 +309,7 @@ export function activateWith(orca: OrcaWorkerApi, deps: WorkerDeps): () => void 
       return undefined
     } catch (error) {
       orca.log(`open dashboard failed: ${error instanceof Error ? error.message : String(error)}`)
-      return t('대시보드를 열지 못했습니다.', 'Could not open the dashboard.')
+      return t('无法打开看板。', 'Could not open the dashboard.')
     }
   }
   orca.commands.register(OPEN_DASHBOARD, openDashboard)
@@ -328,7 +328,7 @@ export function activateWith(orca: OrcaWorkerApi, deps: WorkerDeps): () => void 
     const caller = identifyCaller(request.caller, await secret, world)
     if ('denied' in caller) return { exit: EXIT.denied, text: caller.denied }
     if (board.audience(request.command) === 'coordinator' && (caller.via !== 'terminal' || board.coordinator() !== caller.sessionId)) {
-      return { exit: EXIT.denied, text: caller.via === 'chat' ? '채팅 세션은 report만 쓸 수 있습니다.' : '지금 지정된 코디네이터만 쓸 수 있는 명령입니다.' }
+      return { exit: EXIT.denied, text: caller.via === 'chat' ? '聊天会话只能使用 report。' : '这是只有当前指定的协调者才能使用的命令。' }
     }
     try {
       // One orca at a time in the caller's shell.

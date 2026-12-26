@@ -26,7 +26,7 @@ export async function managedRowsForCoordinator(paseo: Sdk, prefs: PreferenceSto
   const scope = prefs.read();
   const managed = managedSessions(rows, scope);
   if (scope.coordinator !== caller || !(managed.some(r => r.id === caller) || (isManagedCoordinator(scope, caller) && rows.some(r => r.id === caller)))) {
-    throw new Error("코디네이터 지정이 해제되었습니다.");
+    throw new Error("协调者指定已解除。");
   }
   return managed;
 }
@@ -94,15 +94,15 @@ export function coordinatorCommands(prefs: PreferenceStore, reader: Conversation
           ...(current.factCycle?.coordinator === agent.id && current.factCycle.expires > Date.now() && current.factCycle.candidates[r.id] ? {factCandidate:true} : {}) });
       }
       const final = prefs.read();
-      if (final.coordinator !== agent.id) throw new Error("코디네이터 지정이 해제되었습니다.");
+      if (final.coordinator !== agent.id) throw new Error("协调者指定已解除。");
       const included = new Set(rows.filter(r => isCurrentMembership(r,final)).map(r => r.id));
       return { text: JSON.stringify(listing.filter(r => included.has(r.id))) };
     }
     const target = rows.find(r => r.id === sessionId);
-    if (!target) throw new Error("관리 대상 세션을 찾을 수 없습니다.");
+    if (!target) throw new Error("找不到管理对象会话。");
     const data = await reader.read(paseo, target, true);
     const scope = prefs.read();
-    if (scope.coordinator !== agent.id || !isCurrentMembership(target, scope)) throw new Error("관리 범위가 바뀌었습니다.");
+    if (scope.coordinator !== agent.id || !isCurrentMembership(target, scope)) throw new Error("管理范围已发生变化。");
     const item = work?.view(sessionId);
     const tracked = item ? { work: { itemId: item.itemId, phase: item.phase, doneMeans: item.doneMeans, ...(item.candidate ? { candidate: item.candidate.reason } : {}), ...(item.report ? { report: item.report.text } : {}) } } : {};
     return { text: JSON.stringify(data ? { sessionId, evidenceId: data.id, turns: data.turns, ...tracked } : { sessionId, status: target.status, turns: [], ...tracked }) };
@@ -110,17 +110,17 @@ export function coordinatorCommands(prefs: PreferenceStore, reader: Conversation
   const classify = tool("coordinator", judgment.extend({ sessionId: z.string() }), async (input, { paseo, agent }) => {
     const rows = await managedRowsForCoordinator(paseo, prefs, agent.id);
     const row = rows.find(r => r.id === input.sessionId);
-    if (!row || row.status !== "idle" || row.nativePending || row.lane === "running") throw new Error("대기 중인 관리 세션을 확인해 주세요.");
+    if (!row || row.status !== "idle" || row.nativePending || row.lane === "running") throw new Error("请查看等待中的管理会话。");
     const latest = await reader.read(paseo, row, true);
-    if (!latest?.turns.length || latest.id !== input.evidenceId) throw new Error("대화가 바뀌었습니다. 최신 발췌를 다시 확인하세요.");
+    if (!latest?.turns.length || latest.id !== input.evidenceId) throw new Error("对话已变更。请重新查看最新摘录。");
     prefs.change(scope => {
-      if (scope.coordinator !== agent.id || !isCurrentMembership(row, scope)) throw new Error("관리 범위가 바뀌었습니다.");
+      if (scope.coordinator !== agent.id || !isCurrentMembership(row, scope)) throw new Error("管理范围已发生变化。");
       const previous = scope.judgments[row.id];
       const previousQuestion = previous?.kind === "question" && previous.evidenceId === input.evidenceId && previous.projectId === row.projectId;
       scope.judgments[row.id] = { ...judgment.parse(input), projectId: row.projectId,
         ...(input.kind === "question" ? { requestedAt:previousQuestion ? previous.requestedAt : new Date().toISOString() } : {}) };
     });
-    return { text: "판단을 해당 세션 카드에 기록했습니다." };
+    return { text: "已将判断记录到对应会话卡片中。" };
   });
   const report = tool("session", reportInput, async (input, { paseo, agent }) => {
     const rows = await discoverSessions(paseo);
@@ -143,6 +143,6 @@ export function coordinatorCommands(prefs: PreferenceStore, reader: Conversation
 export async function runCommand(table: Record<Command, Tool>, command: Command, input: unknown, context: ToolContext): Promise<ToolResult> {
   const entry = table[command];
   const parsed = entry.input.safeParse(input);
-  if (!parsed.success) throw new Error("입력이 맞지 않습니다: " + parsed.error.issues.map(i => (i.path.join(".") || "input") + " " + i.message).join("; "));
+  if (!parsed.success) throw new Error("输入不匹配: " + parsed.error.issues.map(i => (i.path.join(".") || "input") + " " + i.message).join("; "));
   return entry.execute(parsed.data as never, context);
 }

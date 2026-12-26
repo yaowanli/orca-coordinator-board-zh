@@ -43,24 +43,24 @@ export function workLane(lane: Card["lane"], item: WorkItemView | undefined): Ca
 }
 
 const phaseText: Record<WorkPhase, readonly [string, string]> = {
-  running: ["진행 중", "In progress"],
-  "awaiting-input": ["입력 대기", "Waiting for input"],
-  reported: ["완료 보고됨 · 확인 필요", "Reported done · Check it"],
-  verifying: ["검증 중", "Verifying"],
-  done: ["완료", "Done"],
-  stale: ["방치됨", "Stale"],
-  escalated: ["사람 결정 필요 · 검증이 반복해서 실패했습니다", "Needs your decision · Verify failed repeatedly"],
+  running: ["进行中", "In progress"],
+  "awaiting-input": ["等待输入", "Waiting for input"],
+  reported: ["已报告完成 · 需要确认", "Reported done · Check it"],
+  verifying: ["验证中", "Verifying"],
+  done: ["已完成", "Done"],
+  stale: ["已搁置", "Stale"],
+  escalated: ["需要人决策 · 验证反复失败", "Needs your decision · Verify failed repeatedly"],
 };
 
 const candidateText: Record<NonNullable<WorkItemView["candidate"]>["reason"], readonly [string, string]> = {
-  "turn-ended": ["완료 후보 · 턴이 끝났지만 완료 보고가 없습니다", "Done candidate · The turn ended without a done report"],
-  "pr-merged": ["완료 후보 · PR이 병합됐지만 완료 보고가 없습니다", "Done candidate · The pull request merged without a done report"],
-  "pr-closed": ["완료 후보 · PR이 병합되지 않고 닫혔습니다", "Done candidate · The pull request closed without merging"],
+  "turn-ended": ["完成候选 · 回合已结束但没有完成报告", "Done candidate · The turn ended without a done report"],
+  "pr-merged": ["完成候选 · PR 已合并但没有完成报告", "Done candidate · The pull request merged without a done report"],
+  "pr-closed": ["完成候选 · PR 未合并即被关闭", "Done candidate · The pull request closed without merging"],
 };
 const staleText: Record<NonNullable<WorkItemView["staleReason"]>, readonly [string, string]> = {
-  idle: ["방치됨 · 오래 멈춰 있습니다", "Stale · Idle too long"],
-  "no-answer": ["방치됨 · 완료 확인에 답이 없습니다", "Stale · No answer to the done check"],
-  gone: ["방치됨 · 세션이 사라졌습니다", "Stale · The session is gone"],
+  idle: ["已搁置 · 长时间停滞", "Stale · Idle too long"],
+  "no-answer": ["已搁置 · 完成确认无回应", "Stale · No answer to the done check"],
+  gone: ["已搁置 · 会话已消失", "Stale · The session is gone"],
 };
 
 /** The card's status line for tracked work, or null when the lane's own line should show. */
@@ -69,7 +69,7 @@ export function workStatus(item: WorkItemView | undefined, lane: Card["lane"], t
   if (item.phase === "running" && item.candidate && lane !== "running") {
     const [ko, en] = candidateText[item.candidate.reason];
     const asked = item.candidate.ask?.status === "sent" || item.candidate.ask?.status === "unconfirmed";
-    return asked ? t(ko + " · 세션에 물었습니다", en + " · Asked the session") : t(ko, en);
+    return asked ? t(ko + " · 已询问会话", en + " · Asked the session") : t(ko, en);
   }
   if (item.phase === "stale" && item.staleReason) return t(...staleText[item.staleReason]);
   const [ko, en] = phaseText[item.phase];
@@ -82,7 +82,7 @@ export type BotSessions = ReadonlyMap<string, string>;
 /** The card's status line for a session its bot manages, or null when the card's own line should show. A decision waiting on a person keeps its line. */
 export function botStatus(bot: string | undefined, lane: Card["lane"], t: Translate): string | null {
   if (!bot || lane === "human") return null;
-  return t("봇이 관리 · " + bot, "Managed by bot · " + bot);
+  return t("机器人管理 · " + bot, "Managed by bot · " + bot);
 }
 
 export function boardModel(snapshot: Snapshot, chosen: readonly ProjectId[], t: Translate, now = Date.now(), completed: ReadonlySet<string> = new Set(), work: WorkItems = new Map()) {
@@ -126,7 +126,7 @@ export function boardModel(snapshot: Snapshot, chosen: readonly ProjectId[], t: 
   const inFilter = (id: ProjectId) => !filters.length || filters.includes(id);
   const filtered = decisionsFor(inFilter);
   const filterNames = projectFilterNames(snapshot.projects.filter(project => byProject.has(project.id)));
-  const projectName = (id: ProjectId) => filterNames.get(id ?? "") ?? displayed.get(id ?? "")?.title ?? id ?? t("공통", "Host-wide");
+  const projectName = (id: ProjectId) => filterNames.get(id ?? "") ?? displayed.get(id ?? "")?.title ?? id ?? t("全主机", "Host-wide");
   const status = snapshot.trackedDecisions?.status;
   return {
     human, records, total, byProject, filters, inFilter, projectName,
