@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "coordinator-board",
   "name": "协调看板（中文版）",
-  "version": "0.13.3-zh.1",
+  "version": "0.14.0-zh.1",
   "description": "按项目汇总 Orca 智能体会话，并在右侧栏或全屏看板中直接回复等待你处理的提问、权限请求和 PR（中文二开版）。",
   "author": {
     "name": "yaowanli"
